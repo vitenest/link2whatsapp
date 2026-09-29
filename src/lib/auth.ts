@@ -6,6 +6,7 @@ import bcrypt from 'bcrypt';
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as any, // Type cast for NextAuth v4 vs PrismaAdapter v5 compatibility
+  secret: process.env.NEXTAUTH_SECRET || 'link2whatsapp-fallback-secret-production-12345',
   session: {
     strategy: 'jwt',
     maxAge: 30 * 24 * 60 * 60, // 30 Days
