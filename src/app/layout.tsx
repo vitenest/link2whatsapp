@@ -53,10 +53,13 @@ export default async function RootLayout({
     console.error("Failed to fetch settings in layout:", err);
   }
 
+  const headerCode = settings?.headerCode?.trim();
+  const footerCode = settings?.footerCode?.trim();
+
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
       <head>
-        {settings?.headerCode && parse(settings.headerCode)}
+        {headerCode && parse(headerCode)}
       </head>
       <body className="min-h-full flex flex-col bg-[#F7FAF8] text-gray-900 font-sans">
         <AuthProvider>
@@ -70,7 +73,7 @@ export default async function RootLayout({
             <Footer />
           </VisibilityWrapper>
         </AuthProvider>
-        {settings?.footerCode && parse(settings.footerCode)}
+        {footerCode && parse(footerCode)}
       </body>
     </html>
   );
