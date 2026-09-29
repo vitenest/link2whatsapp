@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { VisibilityWrapper } from "@/components/layout/VisibilityWrapper";
 import AuthProvider from "@/components/auth/AuthProvider";
 import prisma from "@/lib/prisma";
 import parse from "html-react-parser";
@@ -59,11 +60,15 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#F7FAF8] text-gray-900 font-sans">
         <AuthProvider>
-          <Header />
+          <VisibilityWrapper>
+            <Header />
+          </VisibilityWrapper>
           <main className="flex-grow flex flex-col">
             {children}
           </main>
-          <Footer />
+          <VisibilityWrapper>
+            <Footer />
+          </VisibilityWrapper>
         </AuthProvider>
         {settings?.footerCode && parse(settings.footerCode)}
       </body>
