@@ -41,7 +41,7 @@ export default function Home() {
 
         {/* Top Banner Ad before Tool */}
         <div className="mt-4 mb-12 flex justify-center relative z-20">
-          <AdUnit format="300x50" />
+          <AdUnit type="top" />
         </div>
 
         {/* Interactive Link Generator Component */}
@@ -58,7 +58,7 @@ export default function Home() {
       {/* 3. ADVERTISEMENT */}
       <section className="w-full bg-white py-8 px-4">
         <div className="max-w-5xl mx-auto">
-          <AdUnit />
+          <AdUnit type="section" />
         </div>
       </section>
 
@@ -157,7 +157,7 @@ export default function Home() {
       {/* ADVERTISEMENT */}
       <section className="w-full bg-white pb-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <AdUnit />
+          <AdUnit type="section" />
         </div>
       </section>
 
@@ -241,7 +241,7 @@ export default function Home() {
           
           {/* Ad Unit Above QR Section */}
           <div className="flex justify-center w-full">
-            <AdUnit format="standard" />
+            <AdUnit type="section" />
           </div>
           
           {/* QR Code */}
@@ -282,7 +282,7 @@ export default function Home() {
 
           {/* Ad Unit Above Chat Widget Section */}
           <div className="flex justify-center w-full">
-            <AdUnit format="standard" />
+            <AdUnit type="section" />
           </div>
 
           {/* Chat Widget */}
@@ -346,7 +346,7 @@ export default function Home() {
       {/* ADVERTISEMENT */}
       <section className="w-full bg-white py-8 px-4">
         <div className="max-w-5xl mx-auto">
-          <AdUnit />
+          <AdUnit type="section" />
         </div>
       </section>
 

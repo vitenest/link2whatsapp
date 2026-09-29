@@ -199,9 +199,7 @@ export function LinkGenerator() {
             )}
           </div>
           
-          <div className="mt-8 flex justify-center">
-            <AdUnit format="300x50" />
-          </div>
+
           
           <div className="text-center pt-6">
             <button 

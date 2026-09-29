@@ -77,7 +77,7 @@ export function SeoPageStructure({
 
       {/* Top Banner Ad before Tool */}
       <div className="mt-12 mb-8 flex justify-center">
-        <AdUnit format="300x50" />
+        <AdUnit type="top" />
       </div>
 
       {/* The Tool Itself */}
