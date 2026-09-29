@@ -48,45 +48,47 @@ export function SeoPageStructure({
   const schema = content.schema || defaultSchema;
 
   return (
-    <ToolLayoutWithAds>
+    <div className="flex flex-col w-full bg-[#F7FAF8] min-h-screen">
       <div className="py-12 px-4 sm:px-6 w-full">
         <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
-      
-      {/* Header Section */}
-      <div className="text-center mb-8">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">
-          {content.h1}
-        </h1>
-        <div 
-          className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed seo-intro-content"
-          dangerouslySetInnerHTML={{ __html: content.introContent }}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
-      </div>
-
-      {/* Direct Answer optimized for AI/Snippets */}
-      {content.directAnswer && (
-        <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-10 max-w-3xl mx-auto">
-          <p className="text-blue-900 font-medium text-lg m-0 leading-relaxed">
-            {content.directAnswer}
-          </p>
+        
+        {/* Header Section */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">
+            {content.h1}
+          </h1>
+          <div 
+            className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed seo-intro-content"
+            dangerouslySetInnerHTML={{ __html: content.introContent }}
+          />
         </div>
-      )}
 
-      {/* Top Banner Ad before Tool */}
-      <div className="mt-12 mb-8 flex justify-center">
-        <AdUnit type="top" />
-      </div>
+        {/* Direct Answer optimized for AI/Snippets */}
+        {content.directAnswer && (
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-10 max-w-3xl mx-auto">
+            <p className="text-blue-900 font-medium text-lg m-0 leading-relaxed">
+              {content.directAnswer}
+            </p>
+          </div>
+        )}
 
-      {/* The Tool Itself */}
-      <div className="mb-16">
-        {children}
-      </div>
+        {/* Top Banner Ad before Tool */}
+        <div className="mt-12 mb-8 flex justify-center w-full">
+          <AdUnit type="top" />
+        </div>
 
-      {/* SEO Content Body */}
-      <article className="prose prose-gray max-w-none space-y-12">
+        {/* The Tool Itself with Side & Bottom Ads */}
+        <div className="mb-16 w-full">
+          <ToolLayoutWithAds>
+            {children}
+          </ToolLayoutWithAds>
+        </div>
+
+        {/* SEO Content Body */}
+        <article className="prose prose-gray max-w-4xl mx-auto space-y-12">
         {/* How it works */}
         {howItWorks && (
           <section>
@@ -191,6 +193,6 @@ export function SeoPageStructure({
         )}
       </article>
       </div>
-    </ToolLayoutWithAds>
+    </div>
   );
 }
