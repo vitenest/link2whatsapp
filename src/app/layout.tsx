@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { VisibilityWrapper } from "@/components/layout/VisibilityWrapper";
 import AuthProvider from "@/components/auth/AuthProvider";
 import prisma from "@/lib/prisma";
-import parse from "html-react-parser";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,10 +58,15 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
-      <head>
-        {headerCode && parse(headerCode)}
-      </head>
       <body className="min-h-full flex flex-col bg-[#F7FAF8] text-gray-900 font-sans">
+        {/* Inject Header Code safely at the top of the body without breaking Next.js hydration */}
+        {headerCode && (
+          <div 
+            style={{ display: 'contents' }} 
+            dangerouslySetInnerHTML={{ __html: headerCode }} 
+          />
+        )}
+        
         <AuthProvider>
           <VisibilityWrapper>
             <Header />
@@ -73,7 +78,14 @@ export default async function RootLayout({
             <Footer />
           </VisibilityWrapper>
         </AuthProvider>
-        {footerCode && parse(footerCode)}
+
+        {/* Inject Footer Code safely at the bottom of the body */}
+        {footerCode && (
+          <div 
+            style={{ display: 'contents' }} 
+            dangerouslySetInnerHTML={{ __html: footerCode }} 
+          />
+        )}
       </body>
     </html>
   );
