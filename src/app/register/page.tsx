@@ -16,6 +16,7 @@ function RegisterForm() {
   
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,13 +41,35 @@ function RegisterForm() {
         setError(data.message || 'Registration failed');
         setLoading(false);
       } else {
-        router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+        setSuccess(true);
       }
     } catch (err) {
       setError('An unexpected error occurred');
       setLoading(false);
     }
   };
+
+  if (success) {
+    return (
+      <div className="max-w-md w-full space-y-8 bg-white p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-100 text-center animate-in fade-in zoom-in duration-500">
+        <div className="w-20 h-20 bg-[#DCF8C6] rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+          <svg className="w-10 h-10 text-[#25D366]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Account Created!</h2>
+        <p className="text-gray-600 mb-8 text-lg">
+          Your account has been created successfully. You can now log in to track your links.
+        </p>
+        <Link 
+          href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
+          className="w-full inline-flex justify-center py-4 px-4 border border-transparent text-lg font-bold rounded-xl text-white bg-[#25D366] hover:bg-[#128C7E] shadow-lg transform hover:-translate-y-1 transition-all"
+        >
+          Go to Login
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
