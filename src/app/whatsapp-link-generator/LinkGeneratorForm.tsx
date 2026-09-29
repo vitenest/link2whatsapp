@@ -15,8 +15,21 @@ export function LinkGeneratorForm() {
   const [campaign, setCampaign] = useState('');
   const [name, setName] = useState('');
   
+  const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
   const [generatedLink, setGeneratedLink] = useState('');
   const [error, setError] = useState('');
+
+  // Fetch campaigns
+  useEffect(() => {
+    if (isLoggedIn) {
+      fetch('/api/campaigns')
+        .then(res => res.json())
+        .then(data => {
+          if (data.campaigns) setCampaigns(data.campaigns);
+        })
+        .catch(console.error);
+    }
+  }, [isLoggedIn]);
 
   // Hydrate from localStorage if returning from login
   useEffect(() => {
@@ -64,7 +77,7 @@ export function LinkGeneratorForm() {
         const res = await fetch('/api/links', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign, name }),
+          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign: campaign || null, name: name || null }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -162,16 +175,21 @@ export function LinkGeneratorForm() {
             <>
               <div>
                 <div className="flex justify-between mb-2">
-                  <label className="block text-sm font-semibold text-gray-800">Campaign Name</label>
-                  <span className="text-xs text-gray-500">Optional</span>
+                  <label className="block text-sm font-semibold text-gray-800">Campaign (Optional)</label>
+                  <Link href="/dashboard/campaigns/create" className="text-xs text-[#25D366] hover:underline">
+                    + Create Campaign
+                  </Link>
                 </div>
-                <input 
-                  type="text"
+                <select 
                   value={campaign}
                   onChange={(e) => setCampaign(e.target.value)}
-                  placeholder="e.g. Summer Sale, Instagram Bio"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900"
-                />
+                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900 appearance-none"
+                >
+                  <option value="">No Campaign</option>
+                  {campaigns.map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>

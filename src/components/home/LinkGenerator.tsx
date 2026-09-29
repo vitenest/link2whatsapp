@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { CountrySelect } from '@/components/CountrySelect';
@@ -14,8 +14,24 @@ export function LinkGenerator() {
   const [countryCode, setCountryCode] = useState('+1');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [message, setMessage] = useState('');
+  const [campaign, setCampaign] = useState('');
+  const [name, setName] = useState('');
+  
+  const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
   const [generatedLink, setGeneratedLink] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+
+  // Fetch campaigns
+  useEffect(() => {
+    if (isLoggedIn) {
+      fetch('/api/campaigns')
+        .then(res => res.json())
+        .then(data => {
+          if (data.campaigns) setCampaigns(data.campaigns);
+        })
+        .catch(console.error);
+    }
+  }, [isLoggedIn]);
   
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +51,7 @@ export function LinkGenerator() {
         const res = await fetch('/api/links', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetUrl: url, type: 'LINK' }),
+          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign: campaign || null, name: name || null }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -115,6 +131,41 @@ export function LinkGenerator() {
               className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border resize-none text-gray-900 placeholder-gray-400"
             ></textarea>
           </div>
+
+          {isLoggedIn && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                  Campaign Name
+                  <span className="text-xs text-gray-500 font-normal">Optional</span>
+                </label>
+                <select 
+                  value={campaign}
+                  onChange={(e) => setCampaign(e.target.value)}
+                  className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none"
+                >
+                  <option value="">No Campaign</option>
+                  {campaigns.map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                  Internal Name
+                  <span className="text-xs text-gray-500 font-normal">Optional</span>
+                </label>
+                <input 
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Main Support Line"
+                  className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900"
+                />
+              </div>
+            </div>
+          )}
           
           <button 
             type="submit"
