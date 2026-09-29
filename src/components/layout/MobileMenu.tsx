@@ -25,17 +25,27 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {isOpen && (
         <div className="absolute top-16 left-0 right-0 bg-white border-b border-gray-200 shadow-lg px-4 py-4 flex flex-col space-y-4 z-50">
-          <Link href="/tools" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Tools</Link>
+          <Link href="/#tools" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">All Tools</Link>
           <Link href="/whatsapp-qr-code-generator" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">QR Codes</Link>
           <Link href="/whatsapp-live-chat-widget" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Chat Widget</Link>
-          <Link href="/whatsapp-link-tracker" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Tracking</Link>
           <Link href="/guides" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Guides</Link>
-          <Link href="/business" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Business Tools</Link>
+          <Link href="/whatsapp-campaign-tracker" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Tracking</Link>
           <hr className="border-gray-200" />
           {isLoggedIn ? (
-            <Link href="/dashboard" onClick={() => setIsOpen(false)} className="text-center bg-[#25D366] text-white font-medium py-2 rounded hover:bg-[#128C7E] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
-              Dashboard
-            </Link>
+            <div className="flex flex-col space-y-2">
+              <Link href="/dashboard" onClick={() => setIsOpen(false)} className="text-center bg-[#E8F8F0] text-[#075E54] font-medium py-2 rounded hover:bg-[#DCF8C6] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
+                Dashboard
+              </Link>
+              <button 
+                onClick={() => {
+                  import('next-auth/react').then((mod) => mod.signOut());
+                  setIsOpen(false);
+                }}
+                className="text-center border border-gray-300 text-gray-700 font-medium py-2 rounded transition-colors hover:bg-gray-50"
+              >
+                Logout
+              </button>
+            </div>
           ) : (
             <Link href="/login" onClick={() => setIsOpen(false)} className="text-center bg-[#25D366] text-white font-medium py-2 rounded hover:bg-[#128C7E] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
               Login

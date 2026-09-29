@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------
+// AUTHENTICATION MODELS
+// ------------------------------------------------------
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ------------------------------------------------------
+// CORE MODELS
+// ------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  isActive      Boolean   @default(true)
+  password      String? // For credential login if used
+
+  accounts Account[]
+  sessions Session[]
+
+  links       Link[]
+  campaigns   Campaign[]
+  qrCodes     QRCode[]
+  chatWidgets ChatWidget[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+model Campaign {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  links       Link[]
+  qrCodes     QRCode[]
+  chatWidgets ChatWidget[]
+  clickEvents ClickEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Link {
+  id        String  @id @default(cuid())
+  shortId   String  @unique
+  targetUrl String  @db.Text
+  name      String?
+  isActive  Boolean @default(true)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  qrCodes     QRCode[]
+  chatWidgets ChatWidget[]
+  clickEvents ClickEvent[]
+
+  clicksCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+model QRCode {
+  id         String  @id @default(cuid())
+  name       String?
+  designData String? @db.Text // JSON configuration for colors/logo
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  linkId String
+  link   Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  clickEvents ClickEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([linkId])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+model ChatWidget {
+  id         String  @id @default(cuid())
+  name       String?
+  configData String? @db.Text // JSON configuration for widget appearance and behavior
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  linkId String
+  link   Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  clickEvents ClickEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([linkId])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------
+// ANALYTICS & TRACKING
+// ------------------------------------------------------
+
+enum SourceType {
+  LINK
+  QR
+  WIDGET
+}
+
+model ClickEvent {
+  id String @id @default(cuid())
+
+  linkId String
+  link   Link   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  sourceType SourceType @default(LINK)
+
+  qrCodeId String?
+  qrCode   QRCode? @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+
+  chatWidgetId String?
+  chatWidget   ChatWidget? @relation(fields: [chatWidgetId], references: [id], onDelete: SetNull)
+
+  timestamp DateTime @default(now())
+
+  // High-level analytics
+  country        String?
+  device         String? // Mobile, Desktop, Tablet
+  referrerDomain String?
+
+  // Privacy-conscious uniqueness: hash(ip + userAgent + day)
+  uniqueVisitorId String?
+
+  @@index([linkId])
+  @@index([campaignId])
+  @@index([qrCodeId])
+  @@index([chatWidgetId])
+  @@index([timestamp])
+  @@index([country])
+  @@index([referrerDomain])
+  // Compound indexes for fast common analytics queries
+  @@index([linkId, timestamp])
+  @@index([campaignId, timestamp])
+  @@index([linkId, country, timestamp])
+  @@index([linkId, device, timestamp])
+  @@index([sourceType, timestamp])
+}
+
+// Aggregate tables for long-term analytics speed
+model DailyAnalytics {
+  id          String   @id @default(cuid())
+  date        DateTime
+  linkId      String
+  clicks      Int      @default(0)
+  uniqueUsers Int      @default(0)
+
+  @@unique([linkId, date])
+  @@index([linkId])
+  @@index([date])
+}
+
+model CountryAnalytics {
+  id      String   @id @default(cuid())
+  date    DateTime
+  linkId  String
+  country String
+  clicks  Int      @default(0)
+
+  @@unique([linkId, country, date])
+  @@index([linkId])
+  @@index([country])
+  @@index([date])
+}
+
+model DeviceAnalytics {
+  id     String   @id @default(cuid())
+  date   DateTime
+  linkId String
+  device String
+  clicks Int      @default(0)
+
+  @@unique([linkId, device, date])
+  @@index([linkId])
+  @@index([device])
+  @@index([date])
+}
+
+model SourceAnalytics {
+  id       String   @id @default(cuid())
+  date     DateTime
+  linkId   String
+  referrer String
+  clicks   Int      @default(0)
+
+  @@unique([linkId, referrer, date])
+  @@index([linkId])
+  @@index([referrer])
+  @@index([date])
+}
+
+// ------------------------------------------------------
+// SYSTEM & ADMIN MODELS
+// ------------------------------------------------------
+
+model AdSlot {
+  id          String   @id @default(cuid())
+  name        String
+  slot        String   @unique
+  enabled     Boolean  @default(false)
+  desktopCode String?  @db.Text
+  mobileCode  String?  @db.Text
+  priority    Int      @default(0)
+  pages       String? // JSON string or comma separated for page targeting
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AdminLog {
+  id        String   @id @default(cuid())
+  adminUser String
+  action    String
+  targetId  String?
+  details   String?  @db.Text
+  timestamp DateTime @default(now())
+
+  @@index([timestamp])
+}
+
+model PageSEO {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  pageTitle       String?
+  metaTitle       String?
+  metaDescription String?  @db.Text
+  h1              String?
+  introContent    String?  @db.Text
+  faq             String?  @db.Text // JSON string of FAQs
+  ogTitle         String?
+  ogDescription   String?  @db.Text
+  canonicalUrl    String?
+  noindex         Boolean  @default(false)
+  schemaSettings  String?  @db.Text // JSON string for structured data
+  updatedAt       DateTime @updatedAt
+}
+
+model MessageTemplate {
+  id       String  @id @default(cuid())
+  category String
+  name     String
+  template String  @db.Text
+  isPublic Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
