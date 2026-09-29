@@ -8,37 +8,39 @@ export default function Home() {
     <div className="flex flex-col items-center overflow-x-hidden">
       
       {/* 1. & 2. HERO & GENERATOR */}
-      <section className="w-full bg-gradient-to-b from-[#E8F8F0] to-[#F7FAF8] pt-12 pb-20 px-4 sm:px-6 lg:px-8 relative">
+      <section className="w-full bg-gradient-to-b from-[#E8F8F0] to-[#F7FAF8] pt-24 pb-24 px-4 sm:px-6 lg:px-8 relative min-h-[75vh] flex flex-col justify-start">
         {/* Decorative background shapes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#DCF8C6] opacity-50 blur-3xl"></div>
           <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#25D366] opacity-10 blur-3xl"></div>
         </div>
         
-        <div className="max-w-3xl mx-auto text-center relative z-10">
-          <p className="text-sm font-bold tracking-widest text-[#128C7E] uppercase mb-4">
-            EVERYTHING YOU NEED FOR WHATSAPP
-          </p>
-          <h1 className="text-5xl md:text-[3.25rem] font-bold text-gray-900 tracking-tight mb-5 leading-[1.15]">
-            Create. Share. Track. <br className="hidden md:block" />
-            <span className="text-[#25D366]">WhatsApp.</span>
-          </h1>
-          <p className="text-xl md:text-[1.35rem] text-gray-600 mb-7 max-w-2xl mx-auto leading-relaxed">
-            Generate WhatsApp links, QR codes, buttons and chat widgets instantly.
-          </p>
-          
-          <div className="inline-flex items-center space-x-2 bg-white/80 backdrop-blur-sm px-5 py-3 rounded-full shadow-sm border border-[#E5E7EB] mb-4">
-            <svg className="w-5 h-5 text-[#25D366]" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            <span className="text-sm md:text-[15px] font-medium text-gray-700">
-              Unlimited use &middot; No signup to create &middot; Tracking included at no cost
-            </span>
+        <div className="max-w-4xl mx-auto text-center relative z-10 flex-grow flex flex-col justify-center">
+          <div>
+            <p className="text-[15px] font-bold tracking-widest text-[#128C7E] uppercase mb-6">
+              EVERYTHING YOU NEED FOR WHATSAPP
+            </p>
+            <h1 className="text-[3.15rem] md:text-[3.4rem] font-bold text-gray-900 tracking-tight mb-8 leading-[1.3]">
+              Create. Share. Track. <br className="hidden md:block" />
+              <span className="text-[#25D366]">WhatsApp.</span>
+            </h1>
+            <p className="text-[1.3rem] md:text-[1.42rem] text-gray-600 mb-12 max-w-2xl mx-auto leading-[1.8]">
+              Generate WhatsApp links, QR codes, buttons and chat widgets instantly.
+            </p>
+            
+            <div className="inline-flex items-center space-x-3 bg-white/80 backdrop-blur-sm px-6 py-4 rounded-full shadow-sm border border-[#E5E7EB] mb-12">
+              <svg className="w-6 h-6 text-[#25D366]" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <span className="text-[15px] md:text-[16px] font-medium text-gray-700">
+                Unlimited use &middot; No signup to create &middot; Tracking included at no cost
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Top Banner Ad before Tool */}
-        <div className="mt-8 mb-8 flex justify-center relative z-20">
+        <div className="mt-4 mb-12 flex justify-center relative z-20">
           <AdUnit format="300x50" />
         </div>
 
