@@ -334,3 +334,10 @@ model MessageTemplate {
 
   @@index([category])
 }
+
+model SiteSettings {
+  id         String   @id @default("global")
+  headerCode String?  @db.Text
+  footerCode String?  @db.Text
+  updatedAt  DateTime @updatedAt
+}

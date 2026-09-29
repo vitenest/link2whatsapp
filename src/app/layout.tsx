@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import AuthProvider from "@/components/auth/AuthProvider";
+import prisma from "@/lib/prisma";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,13 +35,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let settings = null;
+  try {
+    settings = await prisma.siteSettings.findUnique({
+      where: { id: 'global' }
+    });
+  } catch (err) {
+    console.error("Failed to fetch settings in layout:", err);
+  }
+
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
+      <head>
+        {settings?.headerCode && (
+          <div dangerouslySetInnerHTML={{ __html: settings.headerCode }} />
+        )}
+      </head>
       <body className="min-h-full flex flex-col bg-[#F7FAF8] text-gray-900 font-sans">
         <AuthProvider>
           <Header />
@@ -49,6 +64,9 @@ export default function RootLayout({
           </main>
           <Footer />
         </AuthProvider>
+        {settings?.footerCode && (
+          <div dangerouslySetInnerHTML={{ __html: settings.footerCode }} />
+        )}
       </body>
     </html>
   );
