@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import AuthProvider from "@/components/auth/AuthProvider";
 import prisma from "@/lib/prisma";
+import parse from "html-react-parser";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -52,9 +53,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
       <head>
-        {settings?.headerCode && (
-          <div dangerouslySetInnerHTML={{ __html: settings.headerCode }} />
-        )}
+        {settings?.headerCode && parse(settings.headerCode)}
       </head>
       <body className="min-h-full flex flex-col bg-[#F7FAF8] text-gray-900 font-sans">
         <AuthProvider>
@@ -64,9 +63,7 @@ export default async function RootLayout({
           </main>
           <Footer />
         </AuthProvider>
-        {settings?.footerCode && (
-          <div dangerouslySetInnerHTML={{ __html: settings.footerCode }} />
-        )}
+        {settings?.footerCode && parse(settings.footerCode)}
       </body>
     </html>
   );
