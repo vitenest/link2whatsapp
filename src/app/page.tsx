@@ -17,39 +17,35 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto text-center relative z-10 flex-grow flex flex-col justify-center w-full">
           <div>
-            <p className="text-xs md:text-[15px] font-bold tracking-widest text-[#128C7E] uppercase mb-3 md:mb-6">
+            <p className="text-xs md:text-[15px] font-bold tracking-widest text-[#128C7E] uppercase mb-4 md:mb-6">
               EVERYTHING YOU NEED FOR WHATSAPP
             </p>
-            <h1 className="text-[2.75rem] md:text-[3.4rem] font-bold text-gray-900 tracking-tight mb-4 md:mb-8 leading-[1.15] md:leading-[1.3]">
+            <h1 className="text-[2.75rem] md:text-[3.4rem] font-bold text-gray-900 tracking-tight mb-6 md:mb-8 leading-[1.25] md:leading-[1.3]">
               Create. Share. Track. <br className="hidden md:block" />
               <span className="text-[#25D366]">WhatsApp.</span>
             </h1>
-            <p className="text-[1.1rem] md:text-[1.42rem] text-gray-600 mb-8 md:mb-12 max-w-2xl mx-auto leading-snug md:leading-[1.8] px-2">
+            <p className="text-[1.1rem] md:text-[1.42rem] text-gray-600 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed md:leading-[1.8] px-2">
               Generate WhatsApp links, QR codes, buttons and chat widgets instantly.
             </p>
             
-            <div className="inline-flex items-center justify-center bg-white/80 backdrop-blur-sm px-5 md:px-6 py-4 md:py-4 rounded-2xl md:rounded-full shadow-sm border border-[#E5E7EB] mb-8 md:mb-12 w-full sm:w-auto">
+            <div className="inline-flex items-center justify-center bg-white/80 backdrop-blur-sm px-3 sm:px-5 md:px-6 py-3 md:py-4 rounded-full shadow-sm border border-[#E5E7EB] mb-8 md:mb-12 w-[95%] sm:w-auto mx-auto overflow-hidden">
               <svg className="w-6 h-6 text-[#25D366] flex-shrink-0 mr-3 hidden md:block" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              <div className="text-[14px] md:text-[16px] font-medium text-gray-700 leading-loose md:leading-normal text-left md:text-center space-y-1 md:space-y-0">
-                <span className="flex md:inline items-center justify-center md:justify-start">
-                  <svg className="w-4 h-4 text-[#25D366] inline-block mr-2 md:hidden flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  Unlimited use <span className="hidden md:inline mx-1">&middot;</span>
+              <div className="text-[12.5px] sm:text-[14px] md:text-[16px] font-medium text-gray-700 flex flex-row items-center justify-center whitespace-nowrap w-full">
+                <span className="flex items-center">
+                  <span className="md:hidden">Unlimited</span>
+                  <span className="hidden md:inline">Unlimited use</span>
+                  <span className="mx-1.5 sm:mx-2 md:mx-3 text-gray-300">&bull;</span>
                 </span>
-                <span className="flex md:inline items-center justify-center md:justify-start">
-                  <svg className="w-4 h-4 text-[#25D366] inline-block mr-2 md:hidden flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  No signup to create <span className="hidden md:inline mx-1">&middot;</span>
+                <span className="flex items-center">
+                  <span className="md:hidden">No Signup</span>
+                  <span className="hidden md:inline">No signup to create</span>
+                  <span className="mx-1.5 sm:mx-2 md:mx-3 text-gray-300">&bull;</span>
                 </span>
-                <span className="flex md:inline items-center justify-center md:justify-start">
-                  <svg className="w-4 h-4 text-[#25D366] inline-block mr-2 md:hidden flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  Tracking included at no cost
+                <span className="flex items-center">
+                  <span className="md:hidden">Free Tracking</span>
+                  <span className="hidden md:inline">Tracking included at no cost</span>
                 </span>
               </div>
             </div>
