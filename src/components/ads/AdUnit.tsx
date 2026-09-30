@@ -3,29 +3,10 @@
 export function AdUnit({ type = 'section', className = '' }: { type?: 'top' | 'side' | 'bottom' | 'section', className?: string }) {
   
   const renderIframe = (key: string, width: number, height: number, customClass: string) => {
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head><style>body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;}</style></head>
-        <body>
-          <script type="text/javascript">
-            atOptions = {
-              'key' : '${key}',
-              'format' : 'iframe',
-              'height' : ${height},
-              'width' : ${width},
-              'params' : {}
-            };
-          </script>
-          <script type="text/javascript" src="https://www.highrevenueformat.com/${key}/invoke.js"></script>
-        </body>
-      </html>
-    `;
-    
     return (
       <div className={`flex justify-center items-center ${customClass}`}>
         <iframe 
-          srcDoc={html} 
+          src={`/api/ad?key=${key}&w=${width}&h=${height}`} 
           width={width} 
           height={height} 
           style={{ border: 'none', overflow: 'hidden' }}
