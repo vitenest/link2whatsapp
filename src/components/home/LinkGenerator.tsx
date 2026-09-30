@@ -21,6 +21,7 @@ export function LinkGenerator() {
   const [generatedLink, setGeneratedLink] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [enableTracking, setEnableTracking] = useState(false);
+  const [showCampaignFields, setShowCampaignFields] = useState(false);
 
   // Fetch campaigns
   useEffect(() => {
@@ -155,37 +156,55 @@ export function LinkGenerator() {
               </label>
 
               {enableTracking && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 mt-4 border-t border-gray-200">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                      Campaign Name
-                      <span className="text-xs text-gray-500 font-normal">Optional</span>
-                    </label>
-                    <select 
-                      value={campaign}
-                      onChange={(e) => setCampaign(e.target.value)}
-                      className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none bg-white"
-                    >
-                      <option value="">No Campaign</option>
-                      {campaigns.map(c => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                      Internal Name
-                      <span className="text-xs text-gray-500 font-normal">Optional</span>
-                    </label>
+                <div className="pt-4 mt-4 border-t border-gray-200">
+                  <label className="flex items-center cursor-pointer mb-3">
                     <input 
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Main Support Line"
-                      className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 bg-white"
+                      type="checkbox" 
+                      className="rounded border-gray-300 text-[#25D366] focus:ring-[#25D366] w-4 h-4 mr-2 cursor-pointer"
+                      checked={showCampaignFields}
+                      onChange={(e) => {
+                        setShowCampaignFields(e.target.checked);
+                        if (!e.target.checked) {
+                          setCampaign('');
+                          setName('');
+                        }
+                      }}
                     />
-                  </div>
+                    <span className="text-sm font-medium text-gray-800">Launch as Campaign (Optional)</span>
+                  </label>
+
+                  {showCampaignFields && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-6 border-l-2 border-gray-100 ml-1">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                          Campaign Name
+                        </label>
+                        <select 
+                          value={campaign}
+                          onChange={(e) => setCampaign(e.target.value)}
+                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none bg-white"
+                        >
+                          <option value="">No Campaign</option>
+                          {campaigns.map(c => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                          Internal Name
+                        </label>
+                        <input 
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Main Support Line"
+                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 bg-white"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

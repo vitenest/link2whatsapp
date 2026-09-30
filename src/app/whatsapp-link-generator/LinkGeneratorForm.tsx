@@ -20,6 +20,7 @@ export function LinkGeneratorForm() {
   const [error, setError] = useState('');
   
   const [enableTracking, setEnableTracking] = useState(false);
+  const [showCampaignFields, setShowCampaignFields] = useState(false);
 
   // Fetch campaigns
   useEffect(() => {
@@ -182,7 +183,10 @@ export function LinkGeneratorForm() {
                     type="checkbox" 
                     className="sr-only" 
                     checked={enableTracking}
-                    onChange={(e) => setEnableTracking(e.target.checked)}
+                    onChange={(e) => {
+                      setEnableTracking(e.target.checked);
+                      if (!e.target.checked) setCampaign('');
+                    }}
                   />
                   <div className={`block w-10 h-6 rounded-full transition-colors ${enableTracking ? 'bg-[#25D366]' : 'bg-gray-300'}`}></div>
                   <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${enableTracking ? 'transform translate-x-4' : ''}`}></div>
@@ -197,39 +201,59 @@ export function LinkGeneratorForm() {
 
               {enableTracking && (
                 <div className="space-y-4 pt-4 mt-4 border-t border-gray-200">
-                  <div>
-                    <div className="flex justify-between mb-2">
-                      <label className="block text-sm font-semibold text-gray-800">Campaign (Optional)</label>
-                      <Link href="/dashboard/campaigns/create" className="text-xs text-[#25D366] hover:underline">
-                        + Create Campaign
-                      </Link>
-                    </div>
-                    <select 
-                      value={campaign}
-                      onChange={(e) => setCampaign(e.target.value)}
-                      className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-white text-gray-900 appearance-none"
-                    >
-                      <option value="">No Campaign</option>
-                      {campaigns.map(c => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between mb-2">
-                      <label className="block text-sm font-semibold text-gray-800">Internal Link Name</label>
-                      <span className="text-xs text-gray-500">Optional</span>
-                    </div>
+                  <label className="flex items-center cursor-pointer mb-2">
                     <input 
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Main Support Line"
-                      className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-white text-gray-900"
+                      type="checkbox" 
+                      className="rounded border-gray-300 text-[#25D366] focus:ring-[#25D366] w-4 h-4 mr-2 cursor-pointer"
+                      checked={showCampaignFields}
+                      onChange={(e) => {
+                        setShowCampaignFields(e.target.checked);
+                        if (!e.target.checked) {
+                          setCampaign('');
+                          setName('');
+                        }
+                      }}
                     />
-                    <p className="text-xs text-[#25D366] mt-2">Will be saved to your dashboard automatically.</p>
-                  </div>
+                    <span className="text-sm font-medium text-gray-800">Launch as Campaign (Optional)</span>
+                  </label>
+
+                  {showCampaignFields && (
+                    <div className="space-y-4 pl-6 border-l-2 border-gray-100 ml-1">
+                      <div>
+                        <div className="flex justify-between mb-2">
+                          <label className="block text-sm font-semibold text-gray-800">Campaign</label>
+                          <Link href="/dashboard/campaigns/create" className="text-xs text-[#25D366] hover:underline">
+                            + Create Campaign
+                          </Link>
+                        </div>
+                        <select 
+                          value={campaign}
+                          onChange={(e) => setCampaign(e.target.value)}
+                          className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-white text-gray-900 appearance-none"
+                        >
+                          <option value="">No Campaign</option>
+                          {campaigns.map(c => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between mb-2">
+                          <label className="block text-sm font-semibold text-gray-800">Internal Link Name</label>
+                          <span className="text-xs text-gray-500">Optional</span>
+                        </div>
+                        <input 
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Main Support Line"
+                          className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-white text-gray-900"
+                        />
+                        <p className="text-xs text-[#25D366] mt-2">Will be saved to your dashboard automatically.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
