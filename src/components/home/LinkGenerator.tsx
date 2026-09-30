@@ -20,6 +20,7 @@ export function LinkGenerator() {
   const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
   const [generatedLink, setGeneratedLink] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [enableTracking, setEnableTracking] = useState(false);
 
   // Fetch campaigns
   useEffect(() => {
@@ -46,7 +47,7 @@ export function LinkGenerator() {
       url += `?text=${encodeURIComponent(message)}`;
     }
     
-    if (isLoggedIn) {
+    if (isLoggedIn && enableTracking) {
       try {
         const res = await fetch('/api/links', {
           method: 'POST',
@@ -133,37 +134,60 @@ export function LinkGenerator() {
           </div>
 
           {isLoggedIn && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                  Campaign Name
-                  <span className="text-xs text-gray-500 font-normal">Optional</span>
-                </label>
-                <select 
-                  value={campaign}
-                  onChange={(e) => setCampaign(e.target.value)}
-                  className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none"
-                >
-                  <option value="">No Campaign</option>
-                  {campaigns.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
+            <div className="bg-[#F7FAF8] border border-[#DCF8C6] rounded-xl p-5 space-y-4">
+              <label className="flex items-center cursor-pointer">
+                <div className="relative">
+                  <input 
+                    type="checkbox" 
+                    className="sr-only" 
+                    checked={enableTracking}
+                    onChange={(e) => setEnableTracking(e.target.checked)}
+                  />
+                  <div className={`block w-10 h-6 rounded-full transition-colors ${enableTracking ? 'bg-[#25D366]' : 'bg-gray-300'}`}></div>
+                  <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${enableTracking ? 'transform translate-x-4' : ''}`}></div>
+                </div>
+                <div className="ml-3">
+                  <div className="text-sm font-semibold text-gray-900">
+                    Enable Analytics & Tracking
+                  </div>
+                  <div className="text-xs text-gray-500">Create a shortlink to track clicks, location, and devices</div>
+                </div>
+              </label>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                  Internal Name
-                  <span className="text-xs text-gray-500 font-normal">Optional</span>
-                </label>
-                <input 
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Main Support Line"
-                  className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900"
-                />
-              </div>
+              {enableTracking && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 mt-4 border-t border-gray-200">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                      Campaign Name
+                      <span className="text-xs text-gray-500 font-normal">Optional</span>
+                    </label>
+                    <select 
+                      value={campaign}
+                      onChange={(e) => setCampaign(e.target.value)}
+                      className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none bg-white"
+                    >
+                      <option value="">No Campaign</option>
+                      {campaigns.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
+                      Internal Name
+                      <span className="text-xs text-gray-500 font-normal">Optional</span>
+                    </label>
+                    <input 
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Main Support Line"
+                      className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 bg-white"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
           
@@ -224,7 +248,7 @@ export function LinkGenerator() {
           </div>
           
           <div className="mt-8 p-6 bg-[#F7FAF8] rounded-xl border border-[#DCF8C6] text-left">
-            {isLoggedIn ? (
+            {isLoggedIn && enableTracking ? (
               <div className="flex flex-col sm:flex-row items-center justify-between">
                 <div>
                   <div className="flex items-center text-[#075E54] font-bold mb-1">
@@ -236,6 +260,22 @@ export function LinkGenerator() {
                 <Link href="/dashboard" className="mt-4 sm:mt-0 bg-[#075E54] text-white px-5 py-2 rounded font-medium hover:bg-[#128C7E] transition-colors">
                   View Analytics
                 </Link>
+              </div>
+            ) : isLoggedIn && !enableTracking ? (
+              <div className="flex flex-col sm:flex-row items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-gray-900 mb-1">You generated a direct, untracked link</h4>
+                  <p className="text-gray-600 text-sm">It will not appear in your analytics dashboard.</p>
+                </div>
+                <button 
+                  onClick={() => {
+                    setGeneratedLink('');
+                    setEnableTracking(true);
+                  }} 
+                  className="mt-4 sm:mt-0 bg-gray-800 text-white px-5 py-2 rounded font-medium hover:bg-gray-700 transition-colors whitespace-nowrap"
+                >
+                  Create Trackable Link
+                </button>
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-center justify-between">
