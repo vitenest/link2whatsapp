@@ -49,16 +49,25 @@ export default function Home() {
                 </span>
               </div>
             </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12 relative z-30">
+              <a href="#generator" className="bg-[#25D366] text-white font-bold py-4 px-10 rounded-full shadow-lg hover:bg-[#128C7E] hover:shadow-xl transition-all transform hover:-translate-y-1 w-[95%] sm:w-auto text-center text-lg">
+                Start Generating Link
+              </a>
+              <a href="#tools" className="bg-white text-gray-800 font-bold py-4 px-10 rounded-full shadow border border-gray-200 hover:bg-gray-50 hover:shadow-md transition-all w-[95%] sm:w-auto text-center text-lg">
+                How It Works
+              </a>
+            </div>
           </div>
         </div>
 
         {/* Top Banner Ad before Tool */}
-        <div className="mt-4 mb-12 flex justify-center relative z-20">
+        <div className="mt-2 mb-12 flex justify-center relative z-20">
           <AdUnit type="top" />
         </div>
 
         {/* Interactive Link Generator Component */}
-        <div className="relative -mb-48 z-20 w-full">
+        <div id="generator" className="relative -mb-48 z-20 w-full scroll-mt-24">
           <ToolLayoutWithAds>
             <LinkGenerator />
           </ToolLayoutWithAds>
