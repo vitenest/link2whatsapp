@@ -1,7 +1,9 @@
 import prisma from '@/lib/prisma';
 import { RawHtmlInjector } from './RawHtmlInjector';
+import { unstable_noStore as noStore } from 'next/cache';
 
 export async function AdUnit({ type = 'section', className = '' }: { type?: 'top' | 'side' | 'bottom' | 'section' | 'left' | 'right', className?: string }) {
+  noStore(); // Opt out of static rendering so ads are always fresh
   
   // Fetch ad codes from DB
   let desktopCode = null;
@@ -53,7 +55,7 @@ export async function AdUnit({ type = 'section', className = '' }: { type?: 'top
           <RawHtmlInjector html={code} />
         ) : (
           <iframe 
-            src={`/api/ad?slot=${type}&device=${device}`} 
+            src={`/api/display?slot=${type}&device=${device}`} 
             style={{ width: w, height: h, border: 'none', overflow: 'hidden' }}
             scrolling="no"
           />
