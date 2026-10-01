@@ -3,37 +3,48 @@ import { RawHtmlInjector } from './RawHtmlInjector';
 
 export async function AdUnit({ type = 'section', className = '' }: { type?: 'top' | 'side' | 'bottom' | 'section' | 'left' | 'right', className?: string }) {
   
-  // Fetch ad code from DB
-  let adCode = null;
+  // Fetch ad codes from DB
+  let desktopCode = null;
+  let mobileCode = null;
+  
   try {
     const slot = await prisma.adSlot.findUnique({
       where: { slot: type }
     });
-    if (slot && slot.enabled && slot.desktopCode) {
-      adCode = slot.desktopCode;
+    if (slot && slot.enabled) {
+      desktopCode = slot.desktopCode;
+      mobileCode = slot.mobileCode;
     }
   } catch (error) {
     console.error('Error fetching ad slot:', error);
   }
 
   // If no ad code is configured in DB, render nothing to avoid empty spaces
-  if (!adCode) {
+  if (!desktopCode && !mobileCode) {
     return null;
   }
 
-  let customClass = '';
+  // Adjust display classes based on the slot type
+  let customClassDesktop = 'hidden md:flex justify-center w-full';
+  let customClassMobile = 'flex md:hidden justify-center w-full';
 
-  if (type === 'top') {
-    customClass = 'w-full flex justify-center hidden md:flex'; // Hide on mobile if preferred, or adjust
-  } else if (type === 'side' || type === 'left' || type === 'right') {
-    customClass = 'w-full flex justify-center hidden xl:flex';
-  } else if (type === 'bottom' || type === 'section') {
-    customClass = 'w-full flex justify-center';
+  if (type === 'side' || type === 'left' || type === 'right') {
+    customClassDesktop = 'hidden xl:flex justify-center w-full';
+    customClassMobile = 'flex xl:hidden justify-center w-full';
   }
 
   return (
-    <div className={`flex justify-center items-center ${customClass} ${className}`}>
-      <RawHtmlInjector html={adCode} />
+    <div className={`w-full ${className}`}>
+      {desktopCode && (
+        <div className={customClassDesktop}>
+          <RawHtmlInjector html={desktopCode} />
+        </div>
+      )}
+      {mobileCode && (
+        <div className={customClassMobile}>
+          <RawHtmlInjector html={mobileCode} />
+        </div>
+      )}
     </div>
   );
 }

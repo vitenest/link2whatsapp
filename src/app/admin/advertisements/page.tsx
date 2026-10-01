@@ -8,12 +8,13 @@ export default async function Page() {
   if (!session) redirect('/admin/login');
 
   const rawSlots = await prisma.adSlot.findMany();
-  const adSlots: Record<string, string> = {};
+  const adSlots: Record<string, { desktopCode: string, mobileCode: string }> = {};
   
   rawSlots.forEach((slot) => {
-    if (slot.desktopCode) {
-      adSlots[slot.slot] = slot.desktopCode;
-    }
+    adSlots[slot.slot] = {
+      desktopCode: slot.desktopCode || '',
+      mobileCode: slot.mobileCode || ''
+    };
   });
 
   return (
