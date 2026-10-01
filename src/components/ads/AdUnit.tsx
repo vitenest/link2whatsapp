@@ -1,18 +1,42 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
+function AdScript({ keyId, width, height }: { keyId: string; width: number; height: number }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (containerRef.current && !containerRef.current.hasChildNodes()) {
+      const confScript = document.createElement('script');
+      confScript.type = 'text/javascript';
+      confScript.innerHTML = `
+        window.atOptions = {
+          'key' : '${keyId}',
+          'format' : 'iframe',
+          'height' : ${height},
+          'width' : ${width},
+          'params' : {}
+        };
+      `;
+
+      const invokeScript = document.createElement('script');
+      invokeScript.type = 'text/javascript';
+      invokeScript.src = `//www.highrevenueformat.com/${keyId}/invoke.js`;
+
+      containerRef.current.appendChild(confScript);
+      containerRef.current.appendChild(invokeScript);
+    }
+  }, [keyId, width, height]);
+
+  return <div ref={containerRef} className="w-full flex justify-center items-center overflow-hidden" style={{ minWidth: width, minHeight: height }} />;
+}
+
 export function AdUnit({ type = 'section', className = '' }: { type?: 'top' | 'side' | 'bottom' | 'section', className?: string }) {
   
   const renderIframe = (key: string, width: number, height: number, customClass: string) => {
     return (
       <div className={`flex justify-center items-center ${customClass}`}>
-        <iframe 
-          src={`/api/ad?key=${key}&w=${width}&h=${height}`} 
-          width={width} 
-          height={height} 
-          style={{ border: 'none', overflow: 'hidden' }}
-          scrolling="no"
-          title="Advertisement"
-        />
+        <AdScript keyId={key} width={width} height={height} />
       </div>
     );
   };

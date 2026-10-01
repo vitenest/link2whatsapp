@@ -51,10 +51,10 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12 relative z-30">
-              <a href="#generator" className="bg-[#25D366] text-white font-bold py-4 px-10 rounded-full shadow-lg hover:bg-[#128C7E] hover:shadow-xl transition-all transform hover:-translate-y-1 w-[95%] sm:w-auto text-center text-lg">
+              <a href="#generator" className="bg-[#25D366] text-white font-bold py-2.5 px-6 rounded-full shadow-md hover:bg-[#128C7E] hover:shadow-lg transition-all transform hover:-translate-y-0.5 w-[95%] sm:w-auto text-center text-sm md:text-base">
                 Start Generating Link
               </a>
-              <a href="#tools" className="bg-white text-gray-800 font-bold py-4 px-10 rounded-full shadow border border-gray-200 hover:bg-gray-50 hover:shadow-md transition-all w-[95%] sm:w-auto text-center text-lg">
+              <a href="#tools" className="bg-white text-gray-800 font-bold py-2.5 px-6 rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 hover:shadow-md transition-all w-[95%] sm:w-auto text-center text-sm md:text-base">
                 How It Works
               </a>
             </div>
