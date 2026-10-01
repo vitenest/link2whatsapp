@@ -28,23 +28,44 @@ export async function AdUnit({ type = 'section', className = '' }: { type?: 'top
   let customClassDesktop = 'hidden md:flex justify-center w-full';
   let customClassMobile = 'flex md:hidden justify-center w-full';
 
+  // Define sizes for iframes
+  let deskW = '100%', deskH = '90px';
+  let mobW = '100%', mobH = '250px';
+
+  if (type === 'top' || type === 'section' || type === 'bottom') {
+    deskW = '728px'; deskH = '90px';
+    mobW = '300px'; mobH = '250px';
+  }
+
   if (type === 'side' || type === 'left' || type === 'right') {
     customClassDesktop = 'hidden xl:flex justify-center w-full';
     customClassMobile = 'flex xl:hidden justify-center w-full';
+    deskW = '160px'; deskH = '600px';
   }
+
+  const renderCode = (code: string | null, device: 'desktop' | 'mobile', wrapperClass: string, w: string, h: string) => {
+    if (!code) return null;
+    const isImageAd = code.includes('<!-- [IMAGE_AD]');
+    
+    return (
+      <div className={wrapperClass}>
+        {isImageAd ? (
+          <RawHtmlInjector html={code} />
+        ) : (
+          <iframe 
+            src={`/api/ad?slot=${type}&device=${device}`} 
+            style={{ width: w, height: h, border: 'none', overflow: 'hidden' }}
+            scrolling="no"
+          />
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className={`w-full ${className}`}>
-      {desktopCode && (
-        <div className={customClassDesktop}>
-          <RawHtmlInjector html={desktopCode} />
-        </div>
-      )}
-      {mobileCode && (
-        <div className={customClassMobile}>
-          <RawHtmlInjector html={mobileCode} />
-        </div>
-      )}
+      {renderCode(desktopCode, 'desktop', customClassDesktop, deskW, deskH)}
+      {renderCode(mobileCode, 'mobile', customClassMobile, mobW, mobH)}
     </div>
   );
 }
