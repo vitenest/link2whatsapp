@@ -26,8 +26,10 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Missing credentials');
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        // The browser sees this message, so it must not carry database details.
+        const user = await prisma.user.findUnique({ where: { email: credentials.email } }).catch((error) => {
+          console.error('Database problem during sign-in:', error);
+          throw new Error('Service unavailable');
         });
 
         if (!user || !user.password) {

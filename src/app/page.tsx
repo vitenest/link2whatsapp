@@ -60,8 +60,6 @@ const FAQ = [
   },
 ];
 
-const BENEFITS = ['No signup', 'QR code included', 'Works on phone and computer'];
-
 const STEPS = [
   { title: 'Enter your number', text: 'Pick your country and type your WhatsApp number.' },
   { title: 'Add a message', text: 'Write what customers will send you first. This part is optional.' },
@@ -79,26 +77,11 @@ export default function Home() {
       <AdsBetween className="py-10">
       <div>
         <PageHero
-          title={
-            <>
-              Free{' '}
-              <span className="inline-block whitespace-nowrap rounded-[0.35em] rounded-bl-none bg-brand px-[0.28em] pb-[0.14em] pt-[0.06em] text-brand-ink">
-                WhatsApp link
-              </span>{' '}
-              generator
-            </>
-          }
+          title="Free WhatsApp link generator"
           intro="Turn your number into a link that opens a WhatsApp chat, with your message already typed."
           roomBelow
         >
-          <ul className="mt-5 hidden flex-wrap justify-center gap-x-7 gap-y-2 font-semibold sm:flex">
-            {BENEFITS.map((benefit) => (
-              <li key={benefit} className="flex items-center gap-2">
-                <Check size={18} strokeWidth={3} aria-hidden="true" className="text-brand" /> {benefit}
-              </li>
-            ))}
-          </ul>
-          <AdPlace name="above-tool" className="mt-7" />
+          <AdPlace name="above-tool" className="mt-8" />
         </PageHero>
         <div id="generator" className={overlap}>
           <ToolLayoutWithAds>

@@ -83,18 +83,6 @@
     mask: url("/chat-pattern.svg") 0 0 / 280px;
     pointer-events: none;
   }
-  /* Page top: lit from the middle, with the wallpaper kept to the edges so the text stays clean */
-  .hero {
-    background: linear-gradient(180deg, var(--color-brand-deep) 0%, #06695c 55%, #0a7f6f 100%);
-  }
-  .hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(ellipse 48rem 20rem at 50% 38%, #06695c 45%, transparent 100%);
-    pointer-events: none;
-  }
   /* Long pages: skip rendering work for sections that are far off screen. */
   .defer {
     content-visibility: auto;

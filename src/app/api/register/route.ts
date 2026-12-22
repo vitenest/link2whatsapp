@@ -34,6 +34,6 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error('Registration Error:', error);
-    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ message: 'Sign-up is not available right now. Please try again in a few minutes.' }, { status: 500 });
   }
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
-import { ArrowRight, BarChart2, Check, Copy, Download, ExternalLink, Loader2, MessageCircle, MousePointerClick, QrCode } from 'lucide-react';
+import { BarChart2, Check, Copy, Download, ExternalLink, Loader2, MessageCircle, MousePointerClick, QrCode } from 'lucide-react';
 import { ResultStage } from '@/components/ads/ResultStage';
 import { ChatPreview } from '@/components/home/ChatPreview';
 import { CountrySelect } from '@/components/CountrySelect';
@@ -24,12 +24,6 @@ interface Result {
   tracked: boolean;
 }
 
-const QUICK_MESSAGES = [
-  { label: 'Ask the price', text: 'Hello! Can you tell me the price?' },
-  { label: 'Place order', text: 'Hello! I would like to place an order.' },
-  { label: 'Book a time', text: 'Hello! I would like to book an appointment.' },
-];
-
 export function LinkGenerator() {
   const { status } = useSession();
   const isLoggedIn = status === 'authenticated';
@@ -37,8 +31,6 @@ export function LinkGenerator() {
   const [dial, setDial] = useState('+1');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
-  // The ready-made messages step aside so they never replace what someone wrote.
-  const ownMessage = message !== '' && !QUICK_MESSAGES.some(({ text }) => text === message);
   const [track, setTrack] = useState(false);
   const [campaign, setCampaign] = useState('');
   const [name, setName] = useState('');
@@ -207,26 +199,13 @@ export function LinkGenerator() {
           <textarea
             id="lg-message"
             name="message"
-            rows={3}
+            rows={4}
             maxLength={MAX_MESSAGE}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Hello! I'm interested in..."
             className="field resize-none"
           />
-          <div role="group" aria-label="Ready-made messages" className={`mt-2 flex flex-wrap gap-1.5 sm:gap-2 ${ownMessage ? 'invisible' : ''}`}>
-            {QUICK_MESSAGES.map(({ label, text }) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={message === text}
-                onClick={() => setMessage(text)}
-                className="min-h-10 rounded-full border border-gray-300 bg-white px-2.5 text-sm font-semibold text-gray-800 transition-colors hover:border-brand hover:bg-brand-soft sm:px-4 aria-pressed:border-brand aria-pressed:bg-brand-mist"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
         {isLoggedIn && (
@@ -270,10 +249,9 @@ export function LinkGenerator() {
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary w-full py-4 text-lg shadow-[0_12px_24px_-10px_rgba(37,211,102,0.8)] disabled:opacity-70">
+        <button type="submit" disabled={busy} className="btn-primary w-full py-4 text-lg disabled:opacity-70">
           {busy && <Loader2 size={20} className="animate-spin" />}
-          {busy ? 'Generating...' : 'Get my free WhatsApp link'}
-          {!busy && <ArrowRight size={20} aria-hidden="true" />}
+          {busy ? 'Generating...' : 'Generate WhatsApp link'}
         </button>
         <p className="text-center text-sm text-gray-600">Free and unlimited. No signup needed.</p>
       </form>

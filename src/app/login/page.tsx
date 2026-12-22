@@ -29,7 +29,13 @@ function LoginForm() {
       });
 
       if (res?.error) {
-        setError(res.error === 'Account blocked' ? 'This account is blocked. If you think this is a mistake, write to us at vitenest.com/contact.' : 'Invalid email or password');
+        setError(
+          res.error === 'Account blocked'
+            ? 'This account is blocked. If you think this is a mistake, write to us at vitenest.com/contact.'
+            : res.error === 'Service unavailable'
+              ? 'Sign-in is not available right now. Please try again in a few minutes.'
+              : 'Invalid email or password'
+        );
         setLoading(false);
       } else {
         router.push(callbackUrl);
