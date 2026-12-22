@@ -1,7 +1,7 @@
 const HEADER_OFFSET = 88;
-const PIXELS_PER_SECOND = 190;
-const MIN_MS = 3500;
-const MAX_MS = 9000;
+const PIXELS_PER_SECOND = 380;
+const MIN_MS = 1750;
+const MAX_MS = 4500;
 
 /** Aborts as soon as the visitor scrolls, taps or types, so the page never fights them. */
 export function untilVisitorActs(): AbortController {
