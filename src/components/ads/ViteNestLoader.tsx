@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { VITENEST_SCRIPT, VITENEST_SITE_KEY } from '@/config/ads';
+import { installSharedAds } from './sharedAds';
 import { isPrivatePage } from '@/lib/privatePages';
 
 /**
@@ -18,6 +19,9 @@ export function ViteNestLoader() {
   useEffect(() => {
     if (hidden !== loadedAs) window.location.reload();
   }, [hidden, loadedAs]);
+
+  // Runs before the script below has loaded.
+  useEffect(installSharedAds, []);
 
   if (hidden || loadedAs) return null;
   return <Script id="vitenest-ads" src={VITENEST_SCRIPT} data-site={VITENEST_SITE_KEY} strategy="afterInteractive" />;

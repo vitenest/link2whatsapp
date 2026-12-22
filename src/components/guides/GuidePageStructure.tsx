@@ -67,7 +67,7 @@ export function GuidePageStructure({
           {/* Article Body */}
           <article className="min-w-0 prose-table:block prose-table:overflow-x-auto prose-code:break-words prose-code:before:content-none prose-code:after:content-none lg:col-span-8 prose prose-lg prose-green max-w-none prose-headings:text-gray-900 prose-a:text-brand-dark">
             {withArticleAds(children)}
-            <AdPlace name="in-content" className="py-6" />
+            <AdPlace name="article-1" className="py-6" />
             <h2>More guides</h2>
             <ul>
               {GUIDES.filter((g) => !slug.endsWith(`/${g.slug}`)).slice(0, 5).map((g) => (
@@ -94,7 +94,6 @@ export function GuidePageStructure({
                 Use {relatedTool.name}
               </Link>
             </div>
-            <AdPlace name="article-side" />
             </div>
           </aside>
 
