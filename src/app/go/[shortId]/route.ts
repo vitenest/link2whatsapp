@@ -88,7 +88,7 @@ export async function GET(
               <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             </div>
             <h1 style="color: #111827; margin-top: 0; margin-bottom: 12px; font-size: 24px;">Link Disabled</h1>
-            <p style="color: #4b5563; margin-bottom: 24px; line-height: 1.5;">This WhatsApp link has been permanently disabled by administrators due to a violation of our Terms of Service or reports of malicious activity.</p>
+            <p style="color: #4b5563; margin-bottom: 24px; line-height: 1.5;">This WhatsApp link has been turned off by its owner.</p>
             <div style="border-top: 1px solid #E5E7EB; padding-top: 20px; margin-bottom: 20px;">
               <p style="color: #6B7280; font-size: 14px; margin-bottom: 12px;">If you believe this link is being used for spam, phishing, or abuse, please report it.</p>
               <a href="mailto:abuse@link2whatsapp.com?subject=Abuse%20Report%3A%20${shortId}" style="display: inline-block; background-color: #EF4444; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">Report Abuse</a>
@@ -130,7 +130,9 @@ export async function GET(
     
     const dateString = new Date().toISOString().split('T')[0];
     const uniqueVisitorHash = crypto.createHash('sha256').update(`${ip}-${userAgentStr}-${dateString}`).digest('hex');
-    const country = request.headers.get('x-vercel-ip-country') || null;
+    const country = request.headers.get('cf-ipcountry') || request.headers.get('x-vercel-ip-country') || null;
+    const source = request.nextUrl.searchParams.get('s');
+    const sourceType = source === 'qr' ? 'QR' : source === 'widget' ? 'WIDGET' : 'LINK';
 
     // We await to ensure serverless functions don't die before saving, but we wrap in a try-catch.
     await prisma.$transaction([
@@ -142,7 +144,7 @@ export async function GET(
           device: parsedUA.device.type || (parsedUA.os.name === 'Android' || parsedUA.os.name === 'iOS' ? 'mobile' : 'desktop'),
           referrerDomain,
           uniqueVisitorId: uniqueVisitorHash,
-          sourceType: 'LINK'
+          sourceType
         }
       }),
       prisma.link.update({

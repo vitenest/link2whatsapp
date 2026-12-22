@@ -21,7 +21,7 @@ export default async function LinksDashboardPage() {
       targetUrl: true,
       isActive: true,
       clicksCount: true,
-      campaignId: true,
+      campaign: { select: { name: true } },
       createdAt: true,
     },
     orderBy: { createdAt: 'desc' }

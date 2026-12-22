@@ -53,11 +53,11 @@ export default function AgenciesIndustryPage() {
   };
 
   return (
-    <IndustryPageStructure content={content}>
+    <IndustryPageStructure content={content} slug={defaultProps.slug}>
        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-         <h3 className="text-xl font-bold mb-4 text-center text-gray-900">Start Tracking Ad Campaigns</h3>
+         <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Start Tracking Ad Campaigns</h2>
          <div className="text-center text-gray-600 mb-6">Create a trackable short link to use in your Facebook or Google Ads.</div>
-         <a href="/whatsapp-campaign-tracker" className="block w-full bg-[#25D366] text-white text-center py-3 rounded-lg font-bold hover:bg-[#128C7E] transition">Go to Campaign Tracker</a>
+         <a href="/whatsapp-campaign-tracker" className="btn-primary w-full text-center">Go to Campaign Tracker</a>
        </div>
     </IndustryPageStructure>
   );

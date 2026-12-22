@@ -1,6 +1,11 @@
-import React from 'react';
+import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
 import { AdUnit } from '@/components/ads/AdUnit';
+import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { FaqList } from '@/components/seo/FaqList';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { toolSchema } from '@/lib/schema';
 
 interface FaqItem {
   question: string;
@@ -9,14 +14,15 @@ interface FaqItem {
 
 interface SeoPageStructureProps {
   content: {
+    slug: string;
     h1: string;
     pageTitle: string;
     introContent: string;
     directAnswer?: string;
     faq: FaqItem[] | null;
-    schema: any | null;
+    schema: object | null;
   };
-  children: React.ReactNode; // The actual interactive tool component
+  children: ReactNode; // The actual interactive tool component
   howItWorks?: string;
   stepByStep?: string[];
   examples?: { term: string; definition: string }[];
@@ -35,57 +41,38 @@ export function SeoPageStructure({
   importantNotes,
   relatedTools 
 }: SeoPageStructureProps) {
-  // If no custom schema provided from DB, fallback to a standard SoftwareApplication schema for tools
-  const defaultSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": content.pageTitle,
-    "description": content.introContent.replace(/<[^>]*>?/gm, ''), // strip HTML
-    "applicationCategory": "Utility",
-    "operatingSystem": "All"
-  };
-
-  const schema = content.schema || defaultSchema;
+  const schema =
+    content.schema ?? toolSchema({ name: content.pageTitle, description: content.introContent, slug: content.slug });
 
   return (
-    <div className="flex flex-col w-full bg-[#F7FAF8] min-h-screen">
-      <div className="py-12 px-4 sm:px-6 w-full">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-        
-        {/* Header Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">
-            {content.h1}
-          </h1>
-          <div 
-            className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed seo-intro-content"
-            dangerouslySetInnerHTML={{ __html: content.introContent }}
-          />
+    <div className="flex flex-col w-full bg-canvas min-h-screen">
+      <div className="w-full bg-gradient-to-b from-brand-soft to-canvas pb-12 pt-8">
+        <JsonLd data={schema} />
+
+        <div className="mx-auto max-w-4xl px-4">
+          <Breadcrumbs crumbs={[{ name: 'Tools', slug: '/tools' }, { name: content.h1, slug: content.slug }]} />
+          <div className="mt-6 text-center">
+            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">{content.h1}</h1>
+            <div
+              className="mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-gray-700"
+              dangerouslySetInnerHTML={{ __html: content.introContent }}
+            />
+          </div>
         </div>
 
-        {/* Direct Answer optimized for AI/Snippets */}
+        <AdUnit type="top" className="my-8" />
+
+        <div className="mt-8">
+          <ToolLayoutWithAds>{children}</ToolLayoutWithAds>
+        </div>
+      </div>
+
+      <div className="w-full px-4 pb-16 pt-12">
         {content.directAnswer && (
-          <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-10 max-w-3xl mx-auto">
-            <p className="text-blue-900 font-medium text-lg m-0 leading-relaxed">
-              {content.directAnswer}
-            </p>
+          <div className="mx-auto mb-12 max-w-4xl rounded-2xl border border-brand/30 bg-brand-soft p-6">
+            <p className="text-lg leading-relaxed text-brand-ink">{content.directAnswer}</p>
           </div>
         )}
-
-        {/* Top Banner Ad before Tool */}
-        <div className="mt-12 mb-8 flex justify-center w-full">
-          <AdUnit type="top" />
-        </div>
-
-        {/* The Tool Itself with Side & Bottom Ads */}
-        <div className="mb-16 w-full">
-          <ToolLayoutWithAds>
-            {children}
-          </ToolLayoutWithAds>
-        </div>
 
         {/* SEO Content Body */}
         <article className="prose prose-gray max-w-4xl mx-auto space-y-12">
@@ -113,7 +100,7 @@ export function SeoPageStructure({
         {examples && examples.length > 0 && (
           <section>
             <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Examples</h2>
-            <div className="mt-4 bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div className="mt-4 bg-white border border-gray-200 rounded-xl overflow-x-auto">
               <table className="w-full text-left text-sm m-0">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
@@ -134,6 +121,8 @@ export function SeoPageStructure({
           </section>
         )}
 
+        <AdUnit type="section" />
+
         {/* Use Cases */}
         {useCases && useCases.length > 0 && (
           <section>
@@ -152,7 +141,7 @@ export function SeoPageStructure({
         {/* Important Notes */}
         {importantNotes && importantNotes.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Important Notes & Privacy</h2>
+            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Good to know</h2>
             <ul className="mt-4 space-y-2 list-disc pl-5">
               {importantNotes.map((note, idx) => (
                 <li key={idx} className="text-gray-700">{note}</li>
@@ -165,13 +154,8 @@ export function SeoPageStructure({
         {content.faq && content.faq.length > 0 && (
           <section>
             <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Frequently Asked Questions</h2>
-            <div className="mt-6 space-y-6">
-              {content.faq.map((item, idx) => (
-                <div key={idx}>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{item.question}</h3>
-                  <p className="text-gray-700 m-0">{item.answer}</p>
-                </div>
-              ))}
+            <div className="mt-6">
+              <FaqList items={content.faq} />
             </div>
           </section>
         )}
@@ -183,9 +167,9 @@ export function SeoPageStructure({
             <ul className="mt-4 flex flex-wrap gap-3 list-none pl-0">
               {relatedTools.map((tool, idx) => (
                 <li key={idx} className="m-0">
-                  <a href={tool.url} className="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg text-[#25D366] font-medium hover:bg-green-50 transition-colors no-underline">
+                  <Link href={tool.url} className="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg text-brand-deep font-semibold hover:border-brand transition-colors no-underline">
                     {tool.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -8,6 +8,8 @@ const QRCodeCanvas = dynamic(() => import('qrcode.react').then((mod) => mod.QRCo
 const QRCodeSVG = dynamic(() => import('qrcode.react').then((mod) => mod.QRCodeSVG), { ssr: false });
 import { useSession } from 'next-auth/react';
 import { CountrySelect } from '@/components/CountrySelect';
+import { CopyButton } from '@/components/shared/CopyButton';
+import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
 export function QrGeneratorForm() {
@@ -63,14 +65,9 @@ export function QrGeneratorForm() {
 
   // Auto-update QR value on input change
   useEffect(() => {
-    const rawPhone = phoneNumber.replace(/[^0-9]/g, '');
-    if (rawPhone.length > 4) {
-      const cleanPhone = countryCode.replace(/[^0-9]/g, '') + rawPhone;
-      let url = `https://wa.me/${cleanPhone}`;
-      if (message.trim()) {
-        url += `?text=${encodeURIComponent(message.trim())}`;
-      }
-      
+    if (isValidPhone(countryCode, phoneNumber)) {
+      const url = buildWhatsAppUrl(countryCode, phoneNumber, message);
+
       if (!isLoggedIn) {
         setQrValue(url);
       } else {
@@ -93,7 +90,8 @@ export function QrGeneratorForm() {
         return () => clearTimeout(timer);
       }
     } else {
-      setQrValue('');
+      const link = new URLSearchParams(window.location.search).get('link');
+      setQrValue(link ?? '');
     }
   }, [countryCode, phoneNumber, message, campaign, isLoggedIn]);
 
@@ -120,13 +118,6 @@ export function QrGeneratorForm() {
     URL.revokeObjectURL(url);
   };
 
-  const handleCopyLink = () => {
-    if (qrValue) {
-      navigator.clipboard.writeText(qrValue);
-      alert('Link copied to clipboard!');
-    }
-  };
-
   const handleTrackClick = () => {
     if (!isLoggedIn) {
       localStorage.setItem('pendingWhatsAppQR', JSON.stringify({
@@ -139,17 +130,17 @@ export function QrGeneratorForm() {
   const displayValue = hasContent ? qrValue : 'https://wa.me/1234567890';
 
   const logoSettings = includeLogo ? {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg',
+    src: '/whatsapp-logo.svg',
     height: size * 0.2,
     width: size * 0.2,
     excavate: true,
-  } as any : undefined;
+  } : undefined;
 
   return (
     <div className="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto items-start">
       
       {/* LEFT: FORM CONTROLS */}
-      <div className="w-full lg:w-3/5 bg-white rounded-2xl shadow-xl border border-gray-200 p-6 md:p-8">
+      <div className="w-full lg:w-3/5 bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-6 md:p-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">1. Setup WhatsApp Details</h2>
         
         <form 
@@ -158,15 +149,15 @@ export function QrGeneratorForm() {
           toolname="generate_whatsapp_qr"
           tooldescription="Generate a customizable WhatsApp QR code for a specific phone number and message."
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="min-w-0">
               <label className="block text-sm font-semibold text-gray-800 mb-2">Country</label>
               <CountrySelect 
                 value={countryCode}
                 onChange={setCountryCode}
               />
             </div>
-            <div className="md:col-span-2">
+            <div className="min-w-0">
               <label className="block text-sm font-semibold text-gray-800 mb-2">Phone Number</label>
               <input 
                 type="tel"
@@ -175,7 +166,7 @@ export function QrGeneratorForm() {
                 placeholder="e.g. 555 123 4567"
                 name="phoneNumber"
                 toolparamdescription="The destination WhatsApp phone number"
-                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900 placeholder-gray-400"
+                className="field"
               />
             </div>
           </div>
@@ -189,7 +180,7 @@ export function QrGeneratorForm() {
               rows={3}
               name="message"
               toolparamdescription="The pre-filled message text to include in the WhatsApp link."
-              className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900 placeholder-gray-400 resize-none"
+              className="field resize-none"
             ></textarea>
           </div>
           
@@ -204,9 +195,9 @@ export function QrGeneratorForm() {
                 value={campaign}
                 onChange={(e) => setCampaign(e.target.value)}
                 placeholder="e.g. Menu QR, Storefront Window"
-                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900 placeholder-gray-400"
+                className="field"
               />
-              <p className="text-xs text-[#25D366] mt-2">Will be tracked in your analytics dashboard.</p>
+              <p className="text-xs text-brand-deep mt-2">Will be tracked in your analytics dashboard.</p>
             </div>
           )}
         </form>
@@ -245,7 +236,7 @@ export function QrGeneratorForm() {
             <select 
               value={size} 
               onChange={(e) => setSize(Number(e.target.value))}
-              className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] py-2 px-3 bg-gray-50 text-sm text-gray-900"
+              className="field py-2 text-sm"
             >
               <option value={128}>Small (128x128)</option>
               <option value={256}>Medium (256x256)</option>
@@ -259,7 +250,7 @@ export function QrGeneratorForm() {
             <select 
               value={errorCorrection} 
               onChange={(e) => setErrorCorrection(e.target.value as any)}
-              className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] py-2 px-3 bg-gray-50 text-sm text-gray-900"
+              className="field py-2 text-sm"
             >
               <option value="L">Low (7%)</option>
               <option value="M">Medium (15%)</option>
@@ -301,13 +292,13 @@ export function QrGeneratorForm() {
       {/* RIGHT: PREVIEW & ACTIONS */}
       <div className="w-full lg:w-2/5 flex flex-col space-y-6 sticky top-24">
         
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8 text-center flex flex-col items-center">
+        <div className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-8 text-center flex flex-col items-center">
           <h3 className="text-lg font-bold text-gray-900 mb-6">Live QR Preview</h3>
           
           {/* QR Code Container */}
           <div 
             ref={qrRef}
-            className={`p-4 bg-white rounded-xl shadow-sm border border-gray-100 ${!hasContent ? 'opacity-40 grayscale' : ''}`}
+            className={`max-w-full p-4 bg-white rounded-xl [&>canvas]:!h-auto [&>canvas]:!w-full [&>canvas]:!max-w-[256px] shadow-sm border border-gray-100 ${!hasContent ? 'opacity-40 grayscale' : ''}`}
             style={{ backgroundColor: bgColor }}
           >
             {/* Render both Canvas (for PNG) and SVG (for SVG) hidden/shown based on download intent, or just render Canvas for view, SVG hidden for download */}
@@ -359,14 +350,7 @@ export function QrGeneratorForm() {
               </svg>
               SVG
             </button>
-            <button 
-              onClick={handleCopyLink}
-              disabled={!hasContent}
-              className="col-span-2 bg-[#25D366] text-white font-medium py-3 px-4 rounded-lg hover:bg-[#128C7E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-              Copy WhatsApp Link
-            </button>
+            <CopyButton text={qrValue} label="Copy WhatsApp link" disabled={!hasContent} className="btn-primary col-span-2 disabled:cursor-not-allowed disabled:opacity-50" />
           </div>
         </div>
 
@@ -379,7 +363,7 @@ export function QrGeneratorForm() {
                 Tracking enabled
               </div>
               <p className="text-gray-700 text-sm mb-4">This QR code and link are tracked securely.</p>
-              <Link href="/dashboard" className="block text-center bg-[#075E54] text-white py-2 rounded-lg font-medium hover:bg-[#128C7E] transition-colors">
+              <Link href="/dashboard" className="block text-center bg-[#075E54] text-white py-2 rounded-lg font-medium hover:bg-brand-deep hover:text-white transition-colors">
                 View Analytics
               </Link>
             </div>
@@ -390,7 +374,7 @@ export function QrGeneratorForm() {
               <Link 
                 href="/login?callbackUrl=/whatsapp-qr-code-generator"
                 onClick={handleTrackClick}
-                className="block text-center bg-[#075E54] text-white py-3 rounded-lg font-medium hover:bg-[#128C7E] transition-colors shadow-sm"
+                className="block text-center bg-[#075E54] text-white py-3 rounded-lg font-medium hover:bg-brand-deep hover:text-white transition-colors shadow-sm"
               >
                 Sign in to Track
               </Link>

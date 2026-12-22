@@ -1,111 +1,85 @@
-import { Metadata } from 'next';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 
-interface DefaultSeoProps {
+interface PageMetaInput {
   title: string;
   description: string;
   slug: string;
+  type?: 'website' | 'article';
 }
 
-export async function getSeoMetadata({ title, description, slug }: DefaultSeoProps): Promise<Metadata> {
-  const baseUrl = 'https://link2whatsapp.com';
-  
+/** Title, description, canonical and social tags for a page with fixed copy. */
+export function pageMetadata({ title, description, slug, type = 'website' }: PageMetaInput): Metadata {
+  const url = `${SITE_URL}${slug}`;
+  const images = [{ url: OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME}: free WhatsApp tools` }];
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: SITE_NAME, locale: 'en_US', type, images },
+    twitter: { card: 'summary_large_image', title, description, images },
+  };
+}
+
+/** Per-page overrides saved in the database. Read once per render. */
+const getOverride = cache(async (slug: string) => {
+  if (!process.env.DATABASE_URL) return null;
   try {
-    if (!process.env.DATABASE_URL) throw new Error('No DATABASE_URL');
-    const override = await prisma.pageSEO.findUnique({
-      where: { slug }
-    });
+    return await prisma.pageSEO.findUnique({ where: { slug } });
+  } catch {
+    return null;
+  }
+});
 
-    const finalTitle = override?.metaTitle || title;
-    const finalDescription = override?.metaDescription || description;
-    const finalCanonical = override?.canonicalUrl || `${baseUrl}${slug}`;
-    const noindex = override?.noindex || false;
-    
-    const ogTitle = override?.ogTitle || finalTitle;
-    const ogDescription = override?.ogDescription || finalDescription;
+export async function getSeoMetadata(defaults: PageMetaInput): Promise<Metadata> {
+  const override = await getOverride(defaults.slug);
+  const meta = pageMetadata({
+    ...defaults,
+    title: override?.metaTitle || defaults.title,
+    description: override?.metaDescription || defaults.description,
+  });
+  if (!override) return meta;
 
-    return {
-      title: finalTitle,
-      description: finalDescription,
-      alternates: {
-        canonical: finalCanonical,
-      },
-      robots: {
-        index: !noindex,
-        follow: !noindex,
-      },
-      openGraph: {
-        title: ogTitle,
-        description: ogDescription,
-        url: finalCanonical,
-        siteName: 'Link2WhatsApp',
-        type: 'website',
-      },
-      twitter: {
-        card: 'summary_large_image',
-        title: ogTitle,
-        description: ogDescription,
-      }
-    };
-  } catch (error) {
-    // Fallback if DB is unavailable during build/runtime
-    return {
-      title,
-      description,
-      alternates: { canonical: `${baseUrl}${slug}` },
-      openGraph: {
-        title,
-        description,
-        url: `${baseUrl}${slug}`,
-        siteName: 'Link2WhatsApp',
-        type: 'website',
-      }
-    };
+  return {
+    ...meta,
+    alternates: { canonical: override.canonicalUrl || meta.alternates?.canonical },
+    robots: override.noindex ? { index: false, follow: false } : undefined,
+    openGraph: {
+      ...meta.openGraph,
+      title: override.ogTitle || override.metaTitle || defaults.title,
+      description: override.ogDescription || override.metaDescription || defaults.description,
+    },
+  };
+}
+
+interface PageContentDefaults {
+  h1: string;
+  intro: string;
+  directAnswer?: string;
+  faq?: { question: string; answer: string }[];
+}
+
+function parseJson<T>(json: string | null | undefined, fallback: T): T {
+  if (!json) return fallback;
+  try {
+    return JSON.parse(json);
+  } catch {
+    return fallback;
   }
 }
 
-// Function to fetch content overrides (H1, Intro, FAQ, Schema)
-export async function getPageContent(
-  slug: string, 
-  defaults: { 
-    h1: string; 
-    intro: string; 
-    directAnswer?: string;
-    faq?: { question: string; answer: string; }[];
-  }
-) {
-  try {
-    if (!process.env.DATABASE_URL) throw new Error('No DATABASE_URL');
-    const override = await prisma.pageSEO.findUnique({
-      where: { slug }
-    });
-    
-    let parsedFaq = defaults.faq || null;
-    if (override?.faq) {
-      try { parsedFaq = JSON.parse(override.faq); } catch(e) {}
-    }
-
-    let parsedSchema = null;
-    if (override?.schemaSettings) {
-      try { parsedSchema = JSON.parse(override.schemaSettings); } catch(e) {}
-    }
-
-    return {
-      h1: override?.h1 || defaults.h1,
-      pageTitle: override?.pageTitle || defaults.h1,
-      introContent: override?.introContent || defaults.intro,
-      directAnswer: defaults.directAnswer, // Currently code-driven, could add to DB later if needed
-      faq: parsedFaq,
-      schema: parsedSchema
-    };
-  } catch (error) {
-    return {
-      h1: defaults.h1,
-      pageTitle: defaults.h1,
-      introContent: defaults.intro,
-      directAnswer: defaults.directAnswer,
-      faq: defaults.faq || null,
-      schema: null
-    };
-  }
+/** On-page copy (H1, intro, FAQ, schema) with any database overrides applied. */
+export async function getPageContent(slug: string, defaults: PageContentDefaults) {
+  const override = await getOverride(slug);
+  return {
+    slug,
+    h1: override?.h1 || defaults.h1,
+    pageTitle: override?.pageTitle || defaults.h1,
+    introContent: override?.introContent || defaults.intro,
+    directAnswer: defaults.directAnswer,
+    faq: parseJson(override?.faq, defaults.faq ?? null),
+    schema: parseJson<object | null>(override?.schemaSettings, null),
+  };
 }

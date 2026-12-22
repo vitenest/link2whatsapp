@@ -81,7 +81,7 @@ export function MessageGeneratorForm({ initialCategory = 'General' }: { initialC
       <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         <form 
           onSubmit={(e) => e.preventDefault()}
-          className="bg-white rounded-2xl shadow-xl border border-gray-200 p-6 md:p-8"
+          className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-6 md:p-8"
           toolname="generate_whatsapp_message"
           tooldescription="Generate and customize WhatsApp message templates for business communication."
         >
@@ -179,7 +179,7 @@ export function MessageGeneratorForm({ initialCategory = 'General' }: { initialC
           <button 
             onClick={handleCreateLink}
             disabled={!customizedMessage}
-            className="w-full bg-[#25D366] text-white font-bold text-lg py-4 rounded-xl hover:bg-[#128C7E] transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full bg-brand text-brand-ink font-bold text-lg py-4 rounded-xl hover:bg-brand-deep hover:text-white transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             Create WhatsApp Link &rarr;
           </button>

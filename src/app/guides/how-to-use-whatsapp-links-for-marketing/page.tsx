@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Use WhatsApp Links for Marketing | Advanced Strategies',
   description: 'Advanced strategies for Facebook Ads, Instagram bios, and influencer tracking using WhatsApp click-to-chat links.',
-};
+  slug: '/guides/how-to-use-whatsapp-links-for-marketing',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Use WhatsApp Links for Marketing"
       description="Turn WhatsApp into your highest converting marketing channel using advanced link strategies."
-      publishDate="2023-11-15"
+      slug="/guides/how-to-use-whatsapp-links-for-marketing"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Campaign Tracker",
         url: "/whatsapp-campaign-tracker",

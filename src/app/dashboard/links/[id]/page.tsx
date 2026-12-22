@@ -19,17 +19,14 @@ export default async function LinkDetailsPage({ params }: { params: Promise<{ id
   if (!link) notFound();
 
   // 2. Fetch Aggregated Data for this specific link (Historical)
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [dailyStats, countryStats, deviceStats, sourceStats, rawClicksToday] = await Promise.all([
+  const [dailyStats, countryStats, deviceStats, sourceStats, pendingClicks] = await Promise.all([
     prisma.dailyAnalytics.findMany({ where: { linkId: id } }),
     prisma.countryAnalytics.findMany({ where: { linkId: id } }),
     prisma.deviceAnalytics.findMany({ where: { linkId: id } }),
     prisma.sourceAnalytics.findMany({ where: { linkId: id } }),
-    // Fetch only today's live raw clicks for real-time updates
+    // Raw clicks are deleted once aggregated, so what is left here is not in the tables above yet.
     prisma.clickEvent.findMany({ 
-      where: { linkId: id, timestamp: { gte: today } },
+      where: { linkId: id },
       select: { uniqueVisitorId: true, country: true, device: true, referrerDomain: true, timestamp: true }
     })
   ]);
@@ -37,13 +34,13 @@ export default async function LinkDetailsPage({ params }: { params: Promise<{ id
   const clicks = link.clicksCount;
   
   const historicalUnique = dailyStats.reduce((sum, d) => sum + d.uniqueUsers, 0);
-  const todayUniqueIds = new Set(rawClicksToday.map(c => c.uniqueVisitorId).filter(Boolean));
-  const uniqueClicks = historicalUnique + todayUniqueIds.size;
+  const pendingUniqueIds = new Set(pendingClicks.map(c => c.uniqueVisitorId).filter(Boolean));
+  const uniqueClicks = historicalUnique + pendingUniqueIds.size;
 
   // Aggregate Data for UI
   const sourcesCount: Record<string, number> = {};
   sourceStats.forEach(s => { sourcesCount[s.referrer] = (sourcesCount[s.referrer] || 0) + s.clicks; });
-  rawClicksToday.forEach((click) => {
+  pendingClicks.forEach((click) => {
     const ref = click.referrerDomain || 'Direct / QR';
     sourcesCount[ref] = (sourcesCount[ref] || 0) + 1;
   });
@@ -66,7 +63,7 @@ export default async function LinkDetailsPage({ params }: { params: Promise<{ id
     }
   });
 
-  rawClicksToday.forEach(c => {
+  pendingClicks.forEach(c => {
     const dateStr = c.timestamp.toISOString().split('T')[0];
     if (chartDataMap[dateStr] !== undefined) {
       chartDataMap[dateStr]++;

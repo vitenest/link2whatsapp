@@ -1,329 +1,336 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
+import { BarChart2, Check, Copy, Download, ExternalLink, Loader2, QrCode } from 'lucide-react';
 import { CountrySelect } from '@/components/CountrySelect';
-import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
-import { AdUnit } from '@/components/ads/AdUnit';
+import { COUNTRIES } from '@/lib/countries';
+import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
+import { slowScrollTo } from '@/lib/scroll';
 
-export function LinkGenerator() {
+const QRCodeCanvas = dynamic(() => import('qrcode.react').then((m) => m.QRCodeCanvas), {
+  ssr: false,
+  loading: () => <div className="h-40 w-40 animate-pulse rounded-lg bg-gray-100" />,
+});
+
+const PENDING_KEY = 'pendingWhatsAppLink';
+const MAX_MESSAGE = 1000;
+
+interface Result {
+  url: string;
+  tracked: boolean;
+}
+
+interface LinkGeneratorProps {
+  /** Shown between the form and the result once a link has been generated. */
+  resultAd?: ReactNode;
+}
+
+export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
   const { status } = useSession();
   const isLoggedIn = status === 'authenticated';
-  
-  const [countryCode, setCountryCode] = useState('+1');
-  const [phoneNumber, setPhoneNumber] = useState('');
+
+  const [dial, setDial] = useState('+1');
+  const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [track, setTrack] = useState(false);
   const [campaign, setCampaign] = useState('');
   const [name, setName] = useState('');
-  
   const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
-  const [generatedLink, setGeneratedLink] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [enableTracking, setEnableTracking] = useState(false);
-  const [showCampaignFields, setShowCampaignFields] = useState(false);
 
-  // Fetch campaigns
+  const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const resultRef = useRef<HTMLDivElement>(null);
+  const qrRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+
+  // Start from, in order: work saved before signing in, a template passed in the
+  // URL by another tool, the visitor's own country.
   useEffect(() => {
-    if (isLoggedIn) {
-      fetch('/api/campaigns')
-        .then(res => res.json())
-        .then(data => {
-          if (data.campaigns) setCampaigns(data.campaigns);
-        })
-        .catch(console.error);
-    }
-  }, [isLoggedIn]);
-  
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phoneNumber) return;
-    
-    setIsGenerating(true);
-    // Clean phone number
-    const cleanPhone = (countryCode + phoneNumber).replace(/\D/g, '');
-    let url = `https://wa.me/${cleanPhone}`;
-    
-    if (message) {
-      url += `?text=${encodeURIComponent(message)}`;
-    }
-    
-    if (isLoggedIn && enableTracking) {
-      try {
-        const res = await fetch('/api/links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign: campaign || null, name: name || null }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          url = data.shortUrl; // use short URL for tracking
-        }
-      } catch (err) {
-        console.error('Failed to auto-save link', err);
+    try {
+      const saved = localStorage.getItem(PENDING_KEY);
+      if (saved) {
+        localStorage.removeItem(PENDING_KEY);
+        const data = JSON.parse(saved);
+        setDial(data.dial || '+1');
+        setPhone(data.phone || '');
+        setMessage(data.message || '');
+        setTrack(true);
+        return;
       }
+    } catch {
+      // Storage blocked or unreadable: start with an empty form.
     }
-    
-    setGeneratedLink(url);
-    setIsGenerating(false);
+    const params = new URLSearchParams(window.location.search);
+    const text = params.get('text') ?? params.get('message');
+    if (text) setMessage(text.slice(0, MAX_MESSAGE));
+
+    const region = navigator.language.split('-')[1]?.toUpperCase();
+    const local = COUNTRIES.find((c) => c.iso === region);
+    if (local) setDial(local.dial);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    fetch('/api/campaigns')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data?.campaigns && setCampaigns(data.campaigns))
+      .catch(() => undefined); // The picker is optional; the form works without it.
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (result && resultRef.current) slowScrollTo(resultRef.current);
+  }, [result]);
+
+  const handleGenerate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!isValidPhone(dial, phone)) {
+      setError('Enter a valid phone number, without the country code.');
+      phoneRef.current?.focus();
+      return;
+    }
+    setError('');
+    setCopied(false);
+
+    const url = buildWhatsAppUrl(dial, phone, message);
+    if (!isLoggedIn || !track) {
+      setResult({ url, tracked: false });
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res = await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign: campaign || null, name: name || null }),
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setResult({ url: data.shortUrl, tracked: true });
+    } catch {
+      setError('The tracked link could not be saved, so this is a normal link without analytics. Try again to track it.');
+      setResult({ url, tracked: false });
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(generatedLink);
-    alert('Link copied to clipboard!');
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setError('Copying was blocked by your browser. Select the link and copy it manually.');
+    }
+  };
+
+  const handleDownloadQr = () => {
+    const canvas = qrRef.current?.querySelector('canvas');
+    if (!canvas) return;
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'whatsapp-qr.png';
+    a.click();
+  };
+
+  const savePending = () => {
+    try {
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ dial, phone, message }));
+    } catch {
+      // Storage blocked: the visitor re-enters the form after signing in.
+    }
+  };
+
+  const reset = () => {
+    setResult(null);
+    setPhone('');
+    setMessage('');
+    setName('');
+    setError('');
+    phoneRef.current?.focus();
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8 max-w-2xl mx-auto border border-gray-100">
-      {!generatedLink ? (
-        <form 
-          onSubmit={handleGenerate} 
-          className="space-y-6 text-left"
-          toolname="generate_whatsapp_link"
-          tooldescription="Generate a custom WhatsApp wa.me link with a predefined message."
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="md:col-span-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-              <CountrySelect 
-                value={countryCode}
-                onChange={setCountryCode}
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                Phone number
-                {phoneNumber && phoneNumber.replace(/\D/g, '').length < 6 && (
-                  <span className="text-red-500 text-xs font-semibold animate-pulse">Invalid phone number</span>
-                )}
-              </label>
-              <input 
+    <div className="mx-auto w-full max-w-3xl">
+      <form onSubmit={handleGenerate} noValidate className="card space-y-5 p-5 text-left sm:p-8">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
+          <div className="sm:col-span-2">
+            <label htmlFor="lg-country" className="mb-2 block text-sm font-semibold text-gray-800">Country</label>
+            <CountrySelect id="lg-country" value={dial} onChange={setDial} />
+          </div>
+          <div className="sm:col-span-3">
+            <label htmlFor="lg-phone" className="mb-2 block text-sm font-semibold text-gray-800">WhatsApp number</label>
+            <div className="relative">
+              <span aria-hidden="true" className="absolute inset-y-0 left-4 flex items-center font-medium text-gray-600">{dial}</span>
+              <input
+                id="lg-phone"
+                ref={phoneRef}
                 type="tel"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="e.g. 555 123 4567"
-                required
+                inputMode="tel"
+                autoComplete="tel-national"
                 name="phoneNumber"
-                toolparamdescription="The phone number without the country code."
-                className={`w-full rounded-lg shadow-sm focus:ring-[#25D366] py-3 px-4 border transition-colors ${
-                  phoneNumber && phoneNumber.replace(/\D/g, '').length < 6 
-                    ? 'border-red-300 focus:border-red-500 bg-red-50 text-red-900' 
-                    : 'border-gray-300 focus:border-[#25D366] text-gray-900 placeholder-gray-400'
-                }`}
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder="555 123 4567"
+                aria-invalid={error !== '' && !result}
+                aria-describedby={error && !result ? 'lg-error' : undefined}
+                className="field"
+                style={{ paddingLeft: `${dial.length * 0.6 + 1.5}rem` }}
               />
             </div>
           </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between items-end">
-              Pre-filled message (Optional)
-              {!message && phoneNumber.replace(/\D/g, '').length >= 6 && (
-                <span className="text-yellow-600 text-xs font-medium bg-yellow-50 px-2 py-1 rounded border border-yellow-100">
-                  Tip: A message increases replies by 40%
-                </span>
-              )}
+        </div>
+
+        <div>
+          <div className="mb-2 flex justify-between text-sm">
+            <label htmlFor="lg-message" className="font-semibold text-gray-800">
+              Pre-filled message <span className="font-normal text-gray-600">(optional)</span>
             </label>
-            <textarea 
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Hello! I'm interested in..."
-              rows={3}
-              name="message"
-              toolparamdescription="The pre-filled message text to include in the WhatsApp link."
-              className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border resize-none text-gray-900 placeholder-gray-400"
-            ></textarea>
+            <span className="tabular-nums text-gray-600">{message.length}/{MAX_MESSAGE}</span>
           </div>
+          <textarea
+            id="lg-message"
+            name="message"
+            rows={3}
+            maxLength={MAX_MESSAGE}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Hello! I'm interested in..."
+            className="field resize-none"
+          />
+        </div>
 
-          {isLoggedIn && (
-            <div className="bg-[#F7FAF8] border border-[#DCF8C6] rounded-xl p-5 space-y-4">
-              <label className="flex items-center cursor-pointer">
-                <div className="relative">
-                  <input 
-                    type="checkbox" 
-                    className="sr-only" 
-                    checked={enableTracking}
-                    onChange={(e) => setEnableTracking(e.target.checked)}
-                  />
-                  <div className={`block w-10 h-6 rounded-full transition-colors ${enableTracking ? 'bg-[#25D366]' : 'bg-gray-300'}`}></div>
-                  <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${enableTracking ? 'transform translate-x-4' : ''}`}></div>
-                </div>
-                <div className="ml-3">
-                  <div className="text-sm font-semibold text-gray-900">
-                    Enable Analytics & Tracking
-                  </div>
-                  <div className="text-xs text-gray-500">Create a shortlink to track clicks, location, and devices</div>
-                </div>
-              </label>
-
-              {enableTracking && (
-                <div className="pt-4 mt-4 border-t border-gray-200">
-                  <label className="flex items-center cursor-pointer mb-3">
-                    <input 
-                      type="checkbox" 
-                      className="rounded border-gray-300 text-[#25D366] focus:ring-[#25D366] w-4 h-4 mr-2 cursor-pointer"
-                      checked={showCampaignFields}
-                      onChange={(e) => {
-                        setShowCampaignFields(e.target.checked);
-                        if (!e.target.checked) {
-                          setCampaign('');
-                          setName('');
-                        }
-                      }}
-                    />
-                    <span className="text-sm font-medium text-gray-800">Launch as Campaign (Optional)</span>
-                  </label>
-
-                  {showCampaignFields && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-6 border-l-2 border-gray-100 ml-1">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                          Campaign Name
-                        </label>
-                        <select 
-                          value={campaign}
-                          onChange={(e) => setCampaign(e.target.value)}
-                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 appearance-none bg-white"
-                        >
-                          <option value="">No Campaign</option>
-                          {campaigns.map(c => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2 flex justify-between">
-                          Internal Name
-                        </label>
-                        <input 
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="e.g. Main Support Line"
-                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 border text-gray-900 bg-white"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          
-          <button 
-            type="submit"
-            disabled={!phoneNumber || phoneNumber.replace(/\D/g, '').length < 6}
-            className="w-full bg-[#25D366] disabled:bg-[#A7E9C3] disabled:cursor-not-allowed text-white font-bold text-lg py-4 rounded-lg hover:bg-[#128C7E] transition-all shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]"
-          >
-            Generate WhatsApp Link
-          </button>
-          <GeneratorTrackingPromo isLoggedIn={isLoggedIn} />
-        </form>
-      ) : (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#DCF8C6] text-[#128C7E] mb-4">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Your WhatsApp Link Is Ready</h3>
-            <div className="bg-gray-50 p-4 rounded-lg break-all border border-gray-200 text-gray-800 font-mono text-sm mb-6 text-left">
-              {generatedLink}
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button 
-              onClick={handleCopy}
-              className="bg-gray-900 text-white font-medium py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
-              Copy Link
-            </button>
-            <a 
-              href={generatedLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-[#25D366] text-white font-medium py-3 px-4 rounded-lg hover:bg-[#128C7E] transition-colors flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-              Open WhatsApp
-            </a>
-            <Link 
-              href={`/whatsapp-qr-code-generator?link=${encodeURIComponent(generatedLink)}`}
-              className="bg-white text-gray-700 border border-gray-300 font-medium py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
-              Generate QR
-            </Link>
-            <button 
-              onClick={() => alert('Download QR logic')}
-              className="bg-white text-gray-700 border border-gray-300 font-medium py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-              Download QR
-            </button>
-          </div>
-          
-          <div className="mt-8 p-6 bg-[#F7FAF8] rounded-xl border border-[#DCF8C6] text-left">
-            {isLoggedIn && enableTracking ? (
-              <div className="flex flex-col sm:flex-row items-center justify-between">
-                <div>
-                  <div className="flex items-center text-[#075E54] font-bold mb-1">
-                    <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                    Tracking enabled
-                  </div>
-                  <p className="text-gray-600 text-sm">This link has been added to your dashboard.</p>
-                </div>
-                <Link href="/dashboard" className="mt-4 sm:mt-0 bg-[#075E54] text-white px-5 py-2 rounded font-medium hover:bg-[#128C7E] transition-colors">
-                  View Analytics
-                </Link>
-              </div>
-            ) : isLoggedIn && !enableTracking ? (
-              <div className="flex flex-col sm:flex-row items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">You generated a direct, untracked link</h4>
-                  <p className="text-gray-600 text-sm">It will not appear in your analytics dashboard.</p>
-                </div>
-                <button 
-                  onClick={() => {
-                    setGeneratedLink('');
-                    setEnableTracking(true);
-                  }} 
-                  className="mt-4 sm:mt-0 bg-gray-800 text-white px-5 py-2 rounded font-medium hover:bg-gray-700 transition-colors whitespace-nowrap"
-                >
-                  Create Trackable Link
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">Want to track clicks, countries, devices and traffic sources?</h4>
-                  <p className="text-gray-600 text-sm">Sign in to enable analytics.</p>
-                </div>
-                <Link href="/login" className="mt-4 sm:mt-0 bg-[#075E54] text-white px-5 py-2 rounded font-medium hover:bg-[#128C7E] transition-colors whitespace-nowrap">
-                  Sign in to Track
-                </Link>
+        {isLoggedIn && (
+          <div className="space-y-4 rounded-xl border border-brand/30 bg-brand-soft p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={track}
+                onChange={(e) => setTrack(e.target.checked)}
+                className="mt-0.5 h-5 w-5 accent-brand-dark"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">Track this link</span>
+                <span className="block text-sm text-gray-700">Get a short link with clicks, devices and sources in your dashboard.</span>
+              </span>
+            </label>
+            {track && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  aria-label="Link name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Link name (optional)"
+                  className="field"
+                />
+                <select aria-label="Campaign" value={campaign} onChange={(e) => setCampaign(e.target.value)} className="field">
+                  <option value="">No campaign</option>
+                  {campaigns.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
               </div>
             )}
           </div>
-          
+        )}
 
-          
-          <div className="text-center pt-6">
-            <button 
-              onClick={() => {
-                setGeneratedLink('');
-                setMessage('');
-                setPhoneNumber('');
-              }}
-              className="text-gray-500 hover:text-gray-900 font-medium text-sm underline"
-            >
-              Create another link
-            </button>
+        {error && !result && (
+          <p id="lg-error" role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={busy} className="btn-primary w-full py-4 text-lg disabled:opacity-70">
+          {busy && <Loader2 size={20} className="animate-spin" />}
+          {busy ? 'Generating...' : 'Generate WhatsApp link'}
+        </button>
+        <p className="text-center text-sm text-gray-600">Free and unlimited. No signup needed.</p>
+      </form>
+
+      {result && (
+        <>
+          <div className="my-8">{resultAd}</div>
+
+          <div ref={resultRef} role="status" className="card overflow-hidden border-brand/40 text-left">
+            <div className="flex items-center gap-3 bg-brand-deep px-5 py-4 text-white sm:px-8">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-brand-ink"><Check size={18} strokeWidth={3} /></span>
+              <h2 className="text-lg font-bold">Your WhatsApp link is ready</h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-[1fr_auto] sm:p-8">
+              <div className="min-w-0 space-y-4">
+                {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
+                <p className="break-all rounded-xl border border-gray-200 bg-canvas p-4 font-mono text-sm text-gray-900">{result.url}</p>
+                <button type="button" onClick={handleCopy} className="btn-primary w-full">
+                  {copied ? <Check size={18} /> : <Copy size={18} />}
+                  {copied ? 'Copied' : 'Copy link'}
+                </button>
+                <div className="grid grid-cols-2 gap-3">
+                  <a href={result.url} target="_blank" rel="noopener noreferrer" className="btn-secondary px-3 text-sm">
+                    <ExternalLink size={16} /> Test link
+                  </a>
+                  <Link href={`/whatsapp-qr-code-generator?link=${encodeURIComponent(result.url)}`} className="btn-secondary px-3 text-sm">
+                    <QrCode size={16} /> Style QR
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-3">
+                <div ref={qrRef} className="rounded-xl border border-gray-200 bg-white p-2 [&>canvas]:!h-40 [&>canvas]:!w-40">
+                  <QRCodeCanvas value={result.url} size={1024} marginSize={2} level="M" />
+                </div>
+                <button type="button" onClick={handleDownloadQr} className="btn-secondary w-full px-3 py-2.5 text-sm">
+                  <Download size={16} /> Download QR
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-canvas px-5 py-5 text-center sm:flex-row sm:px-8 sm:text-left">
+              <p className="text-sm text-gray-700">
+                {result.tracked
+                  ? 'Tracking is on. Every click shows up in your dashboard.'
+                  : 'Want to see clicks, devices and traffic sources for this link?'}
+              </p>
+              {isLoggedIn && !result.tracked ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTrack(true);
+                    setResult(null);
+                    setError('');
+                  }}
+                  className="btn-secondary whitespace-nowrap px-4 py-2.5 text-sm"
+                >
+                  <BarChart2 size={16} /> Make it trackable
+                </button>
+              ) : (
+                <Link
+                  href={result.tracked ? '/dashboard' : '/login?callbackUrl=/whatsapp-link-generator'}
+                  onClick={result.tracked ? undefined : savePending}
+                  className="btn-secondary whitespace-nowrap px-4 py-2.5 text-sm"
+                >
+                  <BarChart2 size={16} /> {result.tracked ? 'View analytics' : 'Track it free'}
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
+
+          <button type="button" onClick={reset} className="mx-auto mt-5 block text-sm font-medium text-gray-700 underline hover:text-gray-900">
+            Create another link
+          </button>
+        </>
       )}
     </div>
   );

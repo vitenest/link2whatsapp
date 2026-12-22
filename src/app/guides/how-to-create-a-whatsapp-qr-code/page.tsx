@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Create a WhatsApp QR Code | Print Marketing Guide',
   description: 'A complete guide on generating scannable WhatsApp QR codes for business cards, flyers, and physical retail stores.',
-};
+  slug: '/guides/how-to-create-a-whatsapp-qr-code',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Create a WhatsApp QR Code"
       description="Connect the physical world to your digital inbox using scannable WhatsApp QR codes."
-      publishDate="2023-10-10"
+      slug="/guides/how-to-create-a-whatsapp-qr-code"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp QR Code Generator",
         url: "/whatsapp-qr-code-generator",

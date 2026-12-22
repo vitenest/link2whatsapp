@@ -53,11 +53,11 @@ export default function RestaurantsIndustryPage() {
   };
 
   return (
-    <IndustryPageStructure content={content}>
+    <IndustryPageStructure content={content} slug={defaultProps.slug}>
        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-         <h3 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Restaurant Reservation Link</h3>
+         <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Restaurant Reservation Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link with a pre-filled reservation template.</div>
-         <a href="/whatsapp-link-generator?text=Hello%2C%20I%27d%20like%20to%20book%20a%20table%20for..." className="block w-full bg-[#25D366] text-white text-center py-3 rounded-lg font-bold hover:bg-[#128C7E] transition">Open Link Generator</a>
+         <a href="/whatsapp-link-generator?text=Hello%2C%20I%27d%20like%20to%20book%20a%20table%20for..." className="btn-primary w-full text-center">Open Link Generator</a>
        </div>
     </IndustryPageStructure>
   );

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { OverviewCharts } from '@/components/dashboard/OverviewCharts';
-import { ExternalLink, Link2, QrCode, MessageSquare, ArrowRight, MousePointerClick, Users } from 'lucide-react';
+import { ExternalLink, Link2, ArrowRight, MousePointerClick, Users } from 'lucide-react';
 import { redirect } from 'next/navigation';
 
 export default async function DashboardOverviewPage() {
@@ -15,12 +15,11 @@ export default async function DashboardOverviewPage() {
   // 1. Fetch Links and aggregates
   const links = await prisma.link.findMany({
     where: { userId },
+    include: { campaign: { select: { name: true } } },
     orderBy: { createdAt: 'desc' }
   });
 
   const totalLinks = links.length;
-  const qrCodes = links.filter((l: any) => l.type === 'QR' || (l as any).qrCodes?.length > 0).length; // Depending on schema relation
-  const widgets = links.filter((l: any) => l.type === 'WIDGET' || (l as any).chatWidgets?.length > 0).length;
   const linkIds = links.map(l => l.id);
 
   // Total clicks from the link record cache
@@ -30,24 +29,24 @@ export default async function DashboardOverviewPage() {
   today.setHours(0, 0, 0, 0);
 
   // 2. Fetch Aggregated Data (Historical)
-  const [dailyStats, countryStats, deviceStats, sourceStats, rawClicksToday] = await Promise.all([
+  const [dailyStats, countryStats, deviceStats, sourceStats, pendingClicks] = await Promise.all([
     prisma.dailyAnalytics.findMany({ where: { linkId: { in: linkIds } } }),
     prisma.countryAnalytics.findMany({ where: { linkId: { in: linkIds } } }),
     prisma.deviceAnalytics.findMany({ where: { linkId: { in: linkIds } } }),
     prisma.sourceAnalytics.findMany({ where: { linkId: { in: linkIds } } }),
-    // Fetch only today's live raw clicks for real-time dashboard updates
+    // Raw clicks are deleted once aggregated, so what is left here is not in the tables above yet.
     prisma.clickEvent.findMany({ 
-      where: { linkId: { in: linkIds }, timestamp: { gte: today } },
+      where: { linkId: { in: linkIds } },
       select: { uniqueVisitorId: true, country: true, device: true, referrerDomain: true, timestamp: true }
     })
   ]);
 
-  const clicksToday = rawClicksToday.length;
+  const clicksToday = pendingClicks.filter((c) => c.timestamp >= today).length;
 
   // Calculate Unique Visitors (Historical aggregated + today's raw Set)
   const historicalUnique = dailyStats.reduce((sum, d) => sum + d.uniqueUsers, 0);
-  const todayUniqueIds = new Set(rawClicksToday.map(c => c.uniqueVisitorId).filter(Boolean));
-  const uniqueVisitors = historicalUnique + todayUniqueIds.size;
+  const pendingUniqueIds = new Set(pendingClicks.map(c => c.uniqueVisitorId).filter(Boolean));
+  const uniqueVisitors = historicalUnique + pendingUniqueIds.size;
 
   // 3. Aggregate Data for UI (Combine Historical + Today)
   const countriesCount: Record<string, number> = {};
@@ -60,7 +59,7 @@ export default async function DashboardOverviewPage() {
   sourceStats.forEach(s => { sourcesCount[s.referrer] = (sourcesCount[s.referrer] || 0) + s.clicks; });
 
   // Add Today
-  rawClicksToday.forEach((click) => {
+  pendingClicks.forEach((click) => {
     const c = click.country || 'Unknown';
     countriesCount[c] = (countriesCount[c] || 0) + 1;
     
@@ -92,7 +91,7 @@ export default async function DashboardOverviewPage() {
   });
 
   // Today chart data
-  rawClicksToday.forEach(c => {
+  pendingClicks.forEach(c => {
     const dateStr = c.timestamp.toISOString().split('T')[0];
     if (chartDataMap[dateStr] !== undefined) {
       chartDataMap[dateStr]++;
@@ -109,6 +108,11 @@ export default async function DashboardOverviewPage() {
   return (
     <div className="space-y-6 animate-in fade-in pb-8">
       
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold text-gray-900">Your link analytics</h1>
+        <Link href="/whatsapp-link-generator" className="btn-primary px-5 py-2.5"><Link2 size={18} /> Create a link</Link>
+      </div>
+
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -179,50 +183,22 @@ export default async function DashboardOverviewPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
-        {/* Resource Breakdown */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-           <h3 className="text-lg font-bold text-gray-900 mb-4">Resources</h3>
-           <div className="space-y-3">
-             <div className="flex justify-between items-center p-3 bg-gray-50 rounded-xl">
-               <div className="flex items-center gap-3">
-                 <div className="p-2 bg-blue-100 text-blue-600 rounded-lg"><Link2 size={16} /></div>
-                 <span className="font-medium text-gray-700 text-sm">Links</span>
-               </div>
-               <span className="font-bold text-gray-900">{totalLinks}</span>
-             </div>
-             <div className="flex justify-between items-center p-3 bg-gray-50 rounded-xl">
-               <div className="flex items-center gap-3">
-                 <div className="p-2 bg-purple-100 text-purple-600 rounded-lg"><QrCode size={16} /></div>
-                 <span className="font-medium text-gray-700 text-sm">QR Codes</span>
-               </div>
-               <span className="font-bold text-gray-900">{qrCodes}</span>
-             </div>
-             <div className="flex justify-between items-center p-3 bg-gray-50 rounded-xl">
-               <div className="flex items-center gap-3">
-                 <div className="p-2 bg-orange-100 text-orange-600 rounded-lg"><MessageSquare size={16} /></div>
-                 <span className="font-medium text-gray-700 text-sm">Widgets</span>
-               </div>
-               <span className="font-bold text-gray-900">{widgets}</span>
-             </div>
-           </div>
-        </div>
-
         {/* Devices */}
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Devices</h3>
           {topDevices.length > 0 ? (
-            <div className="flex items-end justify-around h-32 pb-2">
+            <div className="flex items-end justify-around h-44 pb-2">
               {['desktop', 'mobile', 'tablet'].map(type => {
                 const count = devicesCount[type] || 0;
                 const percentage = Math.round((count / Math.max(totalClicks, 1)) * 100);
                 const height = percentage === 0 ? 5 : Math.max(20, percentage);
                 
                 return (
-                  <div key={type} className="flex flex-col items-center gap-2 group cursor-default">
+                  <div key={type} className="flex h-full flex-col items-center justify-end gap-2 group cursor-default">
                     <div className="text-xs font-bold text-gray-400 group-hover:text-gray-700 transition-colors">{percentage}%</div>
-                    <div className="w-12 bg-[#25D366] rounded-t-lg transition-all opacity-80 group-hover:opacity-100" style={{ height: `${height}%` }}></div>
+                    <div className="min-h-0 w-12 bg-[#25D366] rounded-t-lg transition-all opacity-80 group-hover:opacity-100" style={{ height: `${height}%` }}></div>
                     <div className="text-xs font-medium text-gray-500 capitalize">{type}</div>
                   </div>
                 );
@@ -234,7 +210,7 @@ export default async function DashboardOverviewPage() {
         </div>
 
         {/* Top Countries */}
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-1 md:col-span-2">
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Top Countries</h3>
           {topCountries.length > 0 ? (
             <div className="space-y-1">
@@ -264,7 +240,6 @@ export default async function DashboardOverviewPage() {
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-gray-100 text-gray-500">
-                <th className="pb-3 font-semibold px-2">Type</th>
                 <th className="pb-3 font-semibold px-2">Short Link</th>
                 <th className="pb-3 font-semibold px-2">Campaign</th>
                 <th className="pb-3 font-semibold px-2 text-right">Clicks</th>
@@ -276,21 +251,12 @@ export default async function DashboardOverviewPage() {
                 recentLinks.map((link: any) => (
                   <tr key={link.id} className="hover:bg-gray-50 transition-colors">
                     <td className="py-3 px-2">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-bold ${
-                        link.type === 'QR' ? 'bg-purple-100 text-purple-700' :
-                        link.type === 'WIDGET' ? 'bg-orange-100 text-orange-700' :
-                        'bg-blue-100 text-blue-700'
-                      }`}>
-                        {link.type}
-                      </span>
-                    </td>
-                    <td className="py-3 px-2">
                       <a href={`/go/${link.shortId}`} target="_blank" className="font-medium text-gray-900 hover:text-[#25D366]">
-                        l2wa.com/go/{link.shortId}
+                        link2whatsapp.com/go/{link.shortId}
                       </a>
                     </td>
                     <td className="py-3 px-2 text-gray-500">
-                      {link.campaign || <span className="text-gray-300 italic">None</span>}
+                      {link.campaign?.name || <span className="text-gray-300 italic">None</span>}
                     </td>
                     <td className="py-3 px-2 text-right font-semibold text-gray-900">
                       {link.clicksCount.toLocaleString()}
@@ -304,7 +270,7 @@ export default async function DashboardOverviewPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-500">
+                  <td colSpan={4} className="py-8 text-center text-gray-500">
                     No links created yet. <Link href="/" className="text-[#25D366] hover:underline">Create one now.</Link>
                   </td>
                 </tr>
@@ -324,30 +290,16 @@ export default async function DashboardOverviewPage() {
               const isToday = date.toDateString() === new Date().toDateString();
               const timeString = isToday ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : date.toLocaleDateString();
               
-              let actionIcon = <Link2 size={16} />;
-              let actionColor = 'bg-blue-100 text-blue-600';
-              let actionText = 'Created a new WhatsApp link';
-              
-              if (link.type === 'QR') {
-                actionIcon = <QrCode size={16} />;
-                actionColor = 'bg-purple-100 text-purple-600';
-                actionText = 'Generated a new QR Code';
-              } else if (link.type === 'WIDGET') {
-                actionIcon = <MessageSquare size={16} />;
-                actionColor = 'bg-orange-100 text-orange-600';
-                actionText = 'Created a Chat Widget';
-              }
-              
               return (
                 <div key={`activity-${link.id}`} className="flex items-start gap-3">
-                  <div className={`p-2 rounded-full mt-0.5 ${actionColor}`}>
-                    {actionIcon}
+                  <div className="p-2 rounded-full mt-0.5 bg-brand-soft text-brand-deep">
+                    <Link2 size={16} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{actionText}</p>
+                    <p className="text-sm font-medium text-gray-900">Created a tracked WhatsApp link</p>
                     <p className="text-xs text-gray-500 mt-0.5">
                       Target: {link.targetUrl.substring(0, 40)}{link.targetUrl.length > 40 ? '...' : ''}
-                      {link.campaign && <span className="ml-2 text-[#075E54] font-medium">Campaign: {link.campaign}</span>}
+                      {link.campaign && <span className="ml-2 text-[#075E54] font-medium">Campaign: {link.campaign.name}</span>}
                     </p>
                   </div>
                   <div className="text-xs text-gray-400 font-medium">

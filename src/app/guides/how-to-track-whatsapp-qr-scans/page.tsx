@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Track WhatsApp QR Scans | Offline Marketing Analytics',
   description: 'Set up dynamic tracking URLs behind your WhatsApp QR codes to measure the ROI of your print marketing materials.',
-};
+  slug: '/guides/how-to-track-whatsapp-qr-scans',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Track WhatsApp QR Scans"
       description="Bring digital analytics to your offline marketing. Measure exactly how many people scan your print materials."
-      publishDate="2023-11-05"
+      slug="/guides/how-to-track-whatsapp-qr-scans"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp QR Code Generator (Dynamic)",
         url: "/whatsapp-qr-code-generator",

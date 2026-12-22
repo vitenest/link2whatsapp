@@ -1,5 +1,10 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { AdUnit } from '@/components/ads/AdUnit';
+import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
+import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { FaqList } from '@/components/seo/FaqList';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 interface IndustryPageStructureProps {
   content: {
@@ -12,22 +17,23 @@ interface IndustryPageStructureProps {
     trackingExamples: { scenario: string; benefit: string }[];
     faq: { question: string; answer: string }[];
     relatedTools: { name: string; url: string }[];
-    schema: any;
+    schema: object;
   };
-  children: React.ReactNode;
+  slug: string;
+  children: ReactNode;
 }
 
-export function IndustryPageStructure({ content, children }: IndustryPageStructureProps) {
+export function IndustryPageStructure({ content, slug, children }: IndustryPageStructureProps) {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(content.schema) }}
-      />
+      <JsonLd data={content.schema} />
       
       {/* Header */}
-      <section className="bg-gradient-to-b from-[#E8F8F0] to-gray-50 pt-20 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="bg-gradient-to-b from-[#E8F8F0] to-gray-50 pt-8 pb-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <Breadcrumbs crumbs={[{ name: content.title, slug }]} />
+        </div>
+        <div className="max-w-4xl mx-auto mt-6 text-center">
           <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-6">
             {content.title}
           </h1>
@@ -39,22 +45,21 @@ export function IndustryPageStructure({ content, children }: IndustryPageStructu
 
       {/* Explanation */}
       <section className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto bg-blue-50 border border-blue-100 rounded-xl p-6">
-          <p className="text-blue-900 font-medium text-lg m-0 leading-relaxed">
+        <div className="max-w-4xl mx-auto bg-brand-soft border border-brand/30 rounded-xl p-6">
+          <p className="text-brand-ink font-medium text-lg m-0 leading-relaxed">
             {content.explanation}
           </p>
         </div>
       </section>
 
       {/* Main Generator Tool */}
-      <section className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          {children}
-        </div>
-      </section>
+      <AdUnit type="top" className="my-4" />
+      <div className="py-8">
+        <ToolLayoutWithAds>{children}</ToolLayoutWithAds>
+      </div>
 
       {/* Structured Content */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white border-t border-gray-200">
+      <section className="py-12 px-4 bg-white border-t border-gray-200">
         <div className="max-w-4xl mx-auto space-y-16">
           
           {/* Use Cases */}
@@ -80,13 +85,15 @@ export function IndustryPageStructure({ content, children }: IndustryPageStructu
                     <h4 className="font-semibold text-gray-900 text-sm mb-1">{tpl.name}</h4>
                     <p className="text-gray-600 font-mono text-sm bg-gray-50 p-2 rounded">{tpl.template}</p>
                   </div>
-                  <Link href={`/whatsapp-link-generator?text=${encodeURIComponent(tpl.template)}`} className="text-[#25D366] font-medium text-sm hover:underline whitespace-nowrap">
+                  <Link href={`/whatsapp-link-generator?text=${encodeURIComponent(tpl.template)}`} className="text-brand-deep font-semibold text-sm hover:underline whitespace-nowrap">
                     Use Template →
                   </Link>
                 </div>
               ))}
             </div>
           </div>
+
+          <AdUnit type="section" />
 
           {/* QR Code Scenarios */}
           <div>
@@ -130,14 +137,7 @@ export function IndustryPageStructure({ content, children }: IndustryPageStructu
           {/* FAQ */}
           <div>
             <h2 className="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">Frequently Asked Questions</h2>
-            <div className="space-y-6">
-              {content.faq.map((item, idx) => (
-                <div key={idx}>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{item.question}</h3>
-                  <p className="text-gray-700 m-0">{item.answer}</p>
-                </div>
-              ))}
-            </div>
+            <FaqList items={content.faq} />
           </div>
 
           {/* Related Tools */}
@@ -145,7 +145,7 @@ export function IndustryPageStructure({ content, children }: IndustryPageStructu
             <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">Related Tools</h2>
             <div className="flex flex-wrap gap-3">
               {content.relatedTools.map((tool, idx) => (
-                <Link key={idx} href={tool.url} className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-[#25D366] font-medium hover:bg-green-50 transition-colors">
+                <Link key={idx} href={tool.url} className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-brand-deep font-semibold hover:bg-green-50 transition-colors">
                   {tool.name}
                 </Link>
               ))}

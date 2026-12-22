@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Create WhatsApp Links for Business | Best Practices',
   description: 'Best practices for using click-to-chat links in combination with the WhatsApp Business app and automated replies.',
-};
+  slug: '/guides/how-to-create-whatsapp-links-for-business',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Create WhatsApp Links for Business"
       description="Optimize your click-to-chat links to work seamlessly with the automation features of the WhatsApp Business App."
-      publishDate="2023-11-10"
+      slug="/guides/how-to-create-whatsapp-links-for-business"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Message Generator",
         url: "/whatsapp-message-generator",

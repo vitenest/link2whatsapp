@@ -10,6 +10,9 @@ const rateLimitMap = new Map<string, { count: number, timestamp: number }>();
 const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
 const MAX_REQUESTS_PER_WINDOW = 50;
 
+// Marks clicks that arrive through a QR code or widget, so analytics can count them.
+const SOURCE_QUERY: Record<string, string> = { QR: '?s=qr', WIDGET: '?s=widget' };
+
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const record = rateLimitMap.get(ip);
@@ -72,12 +75,22 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Create Link
+    // Forms send either the id of an existing campaign or a new campaign name.
+    let campaignId: string | null = null;
+    const campaignRef = typeof campaign === 'string' ? campaign.trim() : '';
+    if (campaignRef) {
+      const existing = await prisma.campaign.findFirst({
+        where: { userId, OR: [{ id: campaignRef }, { name: campaignRef }] },
+      });
+      campaignId = (existing ?? (await prisma.campaign.create({ data: { name: campaignRef, userId } }))).id;
+    }
+
     const shortId = crypto.randomBytes(3).toString('hex');
     const link = await prisma.link.create({
       data: {
         shortId,
         targetUrl,
-        campaignId: campaign || null,
+        campaignId,
         name: name || null,
         userId,
       },
@@ -85,7 +98,7 @@ export async function POST(req: NextRequest) {
 
     const protocol = req.headers.get('x-forwarded-proto') || 'http';
     const host = req.headers.get('host') || 'localhost:3000';
-    const shortUrl = `${protocol}://${host}/go/${shortId}`;
+    const shortUrl = `${protocol}://${host}/go/${shortId}${SOURCE_QUERY[type] ?? ''}`;
 
     return NextResponse.json({ link, shortUrl }, { status: 201 });
   } catch (error) {

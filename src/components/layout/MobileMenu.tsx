@@ -7,7 +7,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button 
         onClick={() => setIsOpen(!isOpen)}
         className="p-2 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#25D366] rounded-md"
@@ -25,11 +25,11 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {isOpen && (
         <div className="absolute top-16 left-0 right-0 bg-white border-b border-gray-200 shadow-lg px-4 py-4 flex flex-col space-y-4 z-50">
-          <Link href="/#tools" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">All Tools</Link>
-          <Link href="/whatsapp-qr-code-generator" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">QR Codes</Link>
-          <Link href="/whatsapp-live-chat-widget" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Chat Widget</Link>
-          <Link href="/guides" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Guides</Link>
-          <Link href="/whatsapp-campaign-tracker" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-[#25D366]">Tracking</Link>
+          <Link href="/tools" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-brand-deep">All Tools</Link>
+          <Link href="/whatsapp-qr-code-generator" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-brand-deep">QR Codes</Link>
+          <Link href="/whatsapp-live-chat-widget" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-brand-deep">Chat Widget</Link>
+          <Link href="/guides" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-brand-deep">Guides</Link>
+          <Link href="/whatsapp-campaign-tracker" onClick={() => setIsOpen(false)} className="text-gray-900 font-medium hover:text-brand-deep">Tracking</Link>
           <hr className="border-gray-200" />
           {isLoggedIn ? (
             <div className="flex flex-col space-y-2">
@@ -47,7 +47,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
               </button>
             </div>
           ) : (
-            <Link href="/login" onClick={() => setIsOpen(false)} className="text-center bg-[#25D366] text-white font-medium py-2 rounded hover:bg-[#128C7E] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
+            <Link href="/login" onClick={() => setIsOpen(false)} className="text-center bg-brand text-brand-ink font-bold py-2 rounded hover:bg-brand-deep hover:text-white transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
               Login
             </Link>
           )}

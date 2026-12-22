@@ -25,7 +25,7 @@ export default async function WhatsAppCampaignTrackerPage() {
       },
       {
         question: "What kind of data does the tracker collect?",
-        answer: "Our tracker records the number of clicks/scans, the date and time of engagement, the geographic location of the user (country/city), and the device type used."
+        answer: "Our tracker records the number of clicks/scans, the date and time of engagement, the geographic location of the user (country, where available), and the device type used."
       },
       {
         question: "Does the tracking delay the chat opening?",
@@ -44,7 +44,7 @@ export default async function WhatsAppCampaignTrackerPage() {
 
   const examples = [
     { term: "Raw Link (No Tracking)", definition: "https://wa.me/1234567890?text=Hello" },
-    { term: "Trackable Short Link", definition: "https://link2whatsapp.com/go/summer-sale" },
+    { term: "Trackable Short Link", definition: "https://link2whatsapp.com/go/a1b2c3" },
     { term: "Trackable QR Code", definition: "A QR code that embeds the trackable short link, allowing you to count physical scans." }
   ];
 
@@ -71,7 +71,7 @@ export default async function WhatsAppCampaignTrackerPage() {
     <div className="flex flex-col min-h-screen bg-[#F7FAF8]">
       <SeoPageStructure 
         content={content} 
-        howItWorks="Instead of sending users directly to WhatsApp's servers, our system creates an intermediary short URL. When clicked, the user hits our analytics server, which instantly logs the interaction metadata. The server then issues a 301/302 redirect to the final wa.me destination, opening the WhatsApp app seamlessly."
+        howItWorks="Instead of sending users directly to WhatsApp's servers, our system creates an intermediary short URL. When clicked, the user hits our analytics server, which instantly logs the interaction metadata. The server then issues a temporary redirect to the final wa.me destination, opening the WhatsApp app seamlessly."
         stepByStep={stepByStep}
         examples={examples}
         useCases={useCases}
@@ -81,9 +81,9 @@ export default async function WhatsAppCampaignTrackerPage() {
         <div className="max-w-4xl mx-auto py-12 text-center bg-white border border-gray-200 rounded-xl shadow-sm mb-12">
           <h3 className="text-2xl font-bold text-gray-900 mb-4">Start Tracking Your Campaigns</h3>
           <p className="text-gray-600 mb-8 max-w-lg mx-auto">
-            Get access to real-time click analytics, dynamic QR codes, and advanced campaign management tools.
+            Get access to real-time click analytics, QR codes and campaign grouping.
           </p>
-          <Link href="/register" className="inline-flex items-center justify-center px-8 py-4 bg-[#25D366] text-white font-bold rounded-full hover:bg-[#1DA851] transition-colors text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+          <Link href="/register" className="inline-flex items-center justify-center px-8 py-4 bg-brand text-brand-ink font-bold rounded-full hover:bg-brand-deep hover:text-white transition-colors text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1">
             Create Free Account
           </Link>
           <p className="mt-4 text-sm text-gray-500">

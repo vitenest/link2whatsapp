@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Create a WhatsApp Link | Step-by-Step Guide',
   description: 'Learn the official wa.me format and how to manually construct click-to-chat links for any phone number to improve customer communication.',
-};
+  slug: '/guides/how-to-create-a-whatsapp-link',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Create a WhatsApp Link (Click-to-Chat)"
       description="A complete guide to understanding, formatting, and generating WhatsApp wa.me links for your business."
-      publishDate="2023-10-01"
+      slug="/guides/how-to-create-a-whatsapp-link"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Link Generator",
         url: "/whatsapp-link-generator",

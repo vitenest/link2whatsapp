@@ -8,3 +8,24 @@ declare module 'react' {
     toolparamdescription?: string;
   }
 }
+
+interface WebMcpTool {
+  name: string;
+  description: string;
+  inputSchema: object;
+  annotations?: { readOnlyHint?: boolean };
+  execute: (input: Record<string, unknown>) => Promise<unknown>;
+}
+
+interface WebMcpModelContext {
+  registerTool: (tool: WebMcpTool, options?: { signal?: AbortSignal }) => Promise<void> | void;
+}
+
+declare global {
+  interface Document {
+    modelContext?: WebMcpModelContext;
+  }
+  interface Navigator {
+    modelContext?: WebMcpModelContext;
+  }
+}

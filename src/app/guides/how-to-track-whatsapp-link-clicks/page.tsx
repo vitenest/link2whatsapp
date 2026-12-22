@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Track WhatsApp Link Clicks | Campaign Analytics',
   description: 'Move beyond standard links. Learn how to track clicks, devices, and geographic data for your WhatsApp marketing campaigns.',
-};
+  slug: '/guides/how-to-track-whatsapp-link-clicks',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Track WhatsApp Link Clicks"
       description="Stop guessing what works. Learn how to convert standard wa.me links into powerful tracking URLs to measure campaign ROI."
-      publishDate="2023-11-01"
+      slug="/guides/how-to-track-whatsapp-link-clicks"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Campaign Tracker",
         url: "/whatsapp-campaign-tracker",

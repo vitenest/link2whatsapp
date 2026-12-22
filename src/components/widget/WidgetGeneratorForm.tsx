@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSession } from 'next-auth/react';
 import { CountrySelect } from '@/components/CountrySelect';
+import { CopyButton } from '@/components/shared/CopyButton';
+import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
+import { slowScrollTo } from '@/lib/scroll';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
-export function WidgetGeneratorForm() {
+export function WidgetGeneratorForm({ resultAd }: { resultAd?: ReactNode }) {
   const { status } = useSession();
   const isLoggedIn = status === 'authenticated';
 
@@ -53,18 +55,8 @@ export function WidgetGeneratorForm() {
     }
   }, [isLoggedIn]);
 
-  const generateWidgetUrl = () => {
-    const rawPhone = phoneNumber.replace(/[^0-9]/g, '');
-    const cleanPhone = countryCode.replace(/[^0-9]/g, '') + rawPhone;
-    let url = `https://wa.me/${cleanPhone || '1234567890'}`;
-    if (prefilledMessage) {
-      url += `?text=${encodeURIComponent(prefilledMessage)}`;
-    }
-    // If tracked, backend would generate a shortlink here
-    return url;
-  };
-
-  const widgetUrl = generateWidgetUrl();
+  const [error, setError] = useState('');
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const generateHtmlCode = (url: string) => {
     const visibilityClass = (!showOnDesktop && !showOnMobile) ? 'l2wa-hide-all' : !showOnDesktop ? 'l2wa-hide-desktop' : !showOnMobile ? 'l2wa-hide-mobile' : '';
@@ -98,7 +90,12 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
   };
 
   const handleGenerate = async () => {
-    let url = generateWidgetUrl();
+    if (!isValidPhone(countryCode, phoneNumber)) {
+      setError('Enter a valid WhatsApp number first, without the country code.');
+      return;
+    }
+    setError('');
+    let url = buildWhatsAppUrl(countryCode, phoneNumber, prefilledMessage);
     if (isLoggedIn) {
       try {
         const res = await fetch('/api/links', {
@@ -115,36 +112,35 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
       }
     }
     setGeneratedCode(generateHtmlCode(url));
+    // Wait for the result to be on the page before scrolling to it.
+    requestAnimationFrame(() => resultRef.current && slowScrollTo(resultRef.current));
   };
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(generatedCode);
-    alert('Code copied to clipboard!');
-  };
-
-  const handleTrackClick = () => {
-    if (!isLoggedIn) {
-      localStorage.setItem('pendingWhatsAppWidget', JSON.stringify({
-        countryCode, phoneNumber, buttonText, greetingText, campaign
-      }));
-    }
+  const handleDownload = () => {
+    const url = URL.createObjectURL(new Blob([generatedCode], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'whatsapp-widget.txt';
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="flex flex-col xl:flex-row gap-8 max-w-7xl mx-auto items-start">
+    <div>
+      <div className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto items-start">
       
       {/* LEFT: FORM CONTROLS */}
-      <div className="w-full xl:w-1/2 flex flex-col space-y-6">
+      <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         <form 
           onSubmit={(e) => e.preventDefault()}
-          className="bg-white rounded-2xl shadow-xl border border-gray-200 p-6 md:p-8"
+          className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-6 md:p-8"
           toolname="generate_whatsapp_widget"
           tooldescription="Generate a floating WhatsApp live chat widget code snippet for a website."
         >
           <h2 className="text-xl font-bold text-gray-900 mb-6 border-b pb-4">1. WhatsApp Details</h2>
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="md:col-span-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="min-w-0">
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Country</label>
                 <CountrySelect 
                   value={countryCode} 
@@ -152,13 +148,13 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
                   className="!py-2 !px-3 text-sm"
                 />
               </div>
-              <div className="md:col-span-2">
+              <div className="min-w-0">
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
                 <input 
                   type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="e.g. 555 123 4567"
                   name="phoneNumber"
                   toolparamdescription="The destination WhatsApp phone number"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] py-2 px-3 bg-gray-50 text-sm text-gray-900 placeholder-gray-400"
+                  className="field py-2 text-sm"
                 />
               </div>
             </div>
@@ -168,7 +164,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
                 value={prefilledMessage} onChange={(e) => setPrefilledMessage(e.target.value)} placeholder="Message shown inside WhatsApp..."
                 name="prefilledMessage"
                 toolparamdescription="The optional pre-filled message text."
-                rows={2} className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] py-2 px-3 bg-gray-50 text-sm text-gray-900 placeholder-gray-400 resize-none"
+                rows={2} className="field resize-none py-2 text-sm"
               ></textarea>
             </div>
 
@@ -183,9 +179,9 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
                   value={campaign}
                   onChange={(e) => setCampaign(e.target.value)}
                   placeholder="e.g. Website Footer Widget"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] py-2 px-3 bg-gray-50 text-sm text-gray-900 placeholder-gray-400"
+                  className="field py-2 text-sm"
                 />
-                <p className="text-xs text-[#25D366] mt-1">Will be tracked in your analytics dashboard.</p>
+                <p className="text-xs text-brand-deep mt-1">Will be tracked in your analytics dashboard.</p>
               </div>
             )}
           </div>
@@ -226,11 +222,11 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
                 <div className="space-y-4 bg-gray-50 p-4 rounded-lg mt-2 border border-gray-100">
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Greeting Text</label>
-                    <input type="text" value={greetingText} onChange={(e) => setGreetingText(e.target.value)} className="w-full border-gray-300 rounded text-sm py-1.5 px-3 bg-white text-gray-900 placeholder-gray-400" placeholder="e.g. Hi there! 👋" />
+                    <input type="text" value={greetingText} onChange={(e) => setGreetingText(e.target.value)} className="field py-2 text-sm" placeholder="e.g. Hi there! 👋" />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Delay (ms)</label>
-                    <input type="number" value={greetingDelay} onChange={(e) => setGreetingDelay(Number(e.target.value))} className="w-full border-gray-300 rounded text-sm py-1.5 px-3 bg-white text-gray-900 placeholder-gray-400" placeholder="e.g. 2000" />
+                    <input type="number" value={greetingDelay} onChange={(e) => setGreetingDelay(Number(e.target.value))} className="field py-2 text-sm" placeholder="e.g. 2000" />
                   </div>
                 </div>
               )}
@@ -248,7 +244,8 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
             </div>
           </div>
           
-          <button onClick={handleGenerate} className="w-full mt-8 bg-[#25D366] text-white font-bold text-lg py-4 rounded-lg hover:bg-[#128C7E] transition-all shadow-md">
+          {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+          <button type="button" onClick={handleGenerate} className="w-full mt-8 bg-brand text-brand-ink font-bold text-lg py-4 rounded-lg hover:bg-brand-deep hover:text-white transition-all shadow-md">
             Generate Code
           </button>
         </form>
@@ -258,7 +255,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
       </div>
 
       {/* RIGHT: PREVIEW & CODE */}
-      <div className="w-full xl:w-1/2 flex flex-col space-y-6 sticky top-24">
+      <div className="w-full lg:w-1/2 flex flex-col space-y-6 lg:sticky lg:top-24">
         
         {/* Live Preview Pane */}
         <div className="bg-gray-200 rounded-2xl shadow-inner border border-gray-300 overflow-hidden relative h-[400px]">
@@ -294,9 +291,14 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
           </div>
         </div>
 
+      </div>
+      </div>
+
         {/* Code Output Block */}
         {generatedCode && (
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+          <>
+          <div className="my-8">{resultAd}</div>
+          <div ref={resultRef} className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
             <div className="flex border-b border-gray-200 bg-gray-50">
               <button onClick={() => setActiveTab('html')} className={`flex-1 py-3 text-sm font-medium ${activeTab === 'html' ? 'text-[#075E54] border-b-2 border-[#25D366] bg-white' : 'text-gray-500 hover:text-gray-700'}`}>HTML / JS</button>
               <button onClick={() => setActiveTab('wordpress')} className={`flex-1 py-3 text-sm font-medium ${activeTab === 'wordpress' ? 'text-[#075E54] border-b-2 border-[#25D366] bg-white' : 'text-gray-500 hover:text-gray-700'}`}>WordPress</button>
@@ -324,27 +326,16 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
                   value={generatedCode} 
                   className="w-full h-48 bg-gray-900 text-gray-100 font-mono text-xs p-4 rounded-lg border border-gray-700 focus:outline-none focus:ring-1 focus:ring-[#25D366]"
                 />
-                <button 
-                  onClick={handleCopyCode}
-                  className="absolute top-2 right-2 bg-gray-700 hover:bg-gray-600 text-white p-2 rounded shadow-sm transition-colors"
-                  title="Copy to clipboard"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
-                </button>
-              </div>
+                </div>
               
               <div className="mt-4 flex gap-3">
-                <button onClick={handleCopyCode} className="flex-1 bg-gray-900 text-white font-medium py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors">
-                  Copy Code
-                </button>
-                <button className="flex-1 bg-white text-gray-700 border border-gray-300 font-medium py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors">
-                  Download .txt
-                </button>
+                <CopyButton text={generatedCode} label="Copy code" className="btn-primary flex-1" />
+                <button type="button" onClick={handleDownload} className="btn-secondary flex-1">Download .txt</button>
               </div>
             </div>
           </div>
+          </>
         )}
-      </div>
     </div>
   );
 }

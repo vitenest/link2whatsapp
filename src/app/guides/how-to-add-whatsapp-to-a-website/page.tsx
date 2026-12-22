@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Add WhatsApp to a Website | CMS Integration Guide',
   description: 'Learn the different methods of embedding WhatsApp into your website, from simple hyperlinks to floating chat widgets.',
-};
+  slug: '/guides/how-to-add-whatsapp-to-a-website',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Add WhatsApp to a Website"
       description="The definitive guide to embedding WhatsApp on your CMS (WordPress, Shopify, Wix) to capture more leads."
-      publishDate="2023-10-15"
+      slug="/guides/how-to-add-whatsapp-to-a-website"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Button Generator",
         url: "/whatsapp-button-generator",

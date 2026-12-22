@@ -61,7 +61,7 @@ export function LinksTable({ initialLinks }: { initialLinks: any[] }) {
               <tr key={link.id} className="hover:bg-gray-50/50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="font-medium text-gray-900">{link.name || 'No Internal Name'}</div>
-                  <div className="text-xs text-[#075E54] mt-0.5">{link.campaign || 'No Campaign Selected'}</div>
+                  <div className="text-xs text-[#075E54] mt-0.5">{link.campaign?.name || 'No Campaign Selected'}</div>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">

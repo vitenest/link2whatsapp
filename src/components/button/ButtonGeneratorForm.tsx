@@ -5,6 +5,8 @@ import Link from 'next/link';
 export type ButtonGeneratorMode = 'inline' | 'floating' | 'html';
 import { useSession } from 'next-auth/react';
 import { CountrySelect } from '@/components/CountrySelect';
+import { CopyButton } from '@/components/shared/CopyButton';
+import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
 export function ButtonGeneratorForm({ initialMode = 'inline' }: { initialMode?: ButtonGeneratorMode }) {
@@ -41,22 +43,15 @@ export function ButtonGeneratorForm({ initialMode = 'inline' }: { initialMode?: 
 
   const ctaPresets = ['Chat with us', 'Contact us', 'Ask us on WhatsApp', 'Get a quote', 'Book now', 'Order on WhatsApp'];
 
-  const getUrl = () => {
-    const rawPhone = phoneNumber.replace(/[^0-9]/g, '');
-    const cleanPhone = countryCode.replace(/[^0-9]/g, '') + rawPhone;
-    let url = `https://wa.me/${cleanPhone || '1234567890'}`;
-    if (message.trim()) {
-      url += `?text=${encodeURIComponent(message.trim())}`;
-    }
-    return url;
-  };
+  const hasPhone = isValidPhone(countryCode, phoneNumber);
+  const getUrl = () => buildWhatsAppUrl(countryCode, hasPhone ? phoneNumber : '1234567890', message);
 
   const [trackedUrl, setTrackedUrl] = useState('');
   
   // Auto-save debounced
   useEffect(() => {
     const url = getUrl();
-    if (!isLoggedIn) {
+    if (!isLoggedIn || !hasPhone) {
       setTrackedUrl('');
       return;
     }
@@ -159,29 +154,29 @@ ${deskCSS}
       <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         <form 
           onSubmit={(e) => e.preventDefault()}
-          className="bg-white rounded-2xl shadow-xl border border-gray-200 p-6 md:p-8"
+          className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-6 md:p-8"
           toolname="generate_whatsapp_button"
           tooldescription="Generate customizable HTML/CSS code for a WhatsApp chat button."
         >
           
           <div className="flex bg-gray-100 p-1 rounded-lg mb-8">
-            <button onClick={() => setMode('inline')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'inline' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Inline Button</button>
-            <button onClick={() => setMode('floating')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'floating' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Floating</button>
-            <button onClick={() => setMode('html')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'html' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Raw HTML</button>
+            <button type="button" onClick={() => setMode('inline')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'inline' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Inline Button</button>
+            <button type="button" onClick={() => setMode('floating')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'floating' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Floating</button>
+            <button type="button" onClick={() => setMode('html')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${mode === 'html' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>Raw HTML</button>
           </div>
 
           <div className="space-y-4">
             <h3 className="font-bold text-gray-900 border-b pb-2">1. Destination</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="col-span-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-gray-700 mb-1">Country</label>
                 <CountrySelect 
                   value={countryCode} 
                   onChange={setCountryCode}
-                  className="!py-1.5 !px-2 text-sm"
+                 
                 />
               </div>
-              <div className="col-span-2">
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-gray-700 mb-1">Phone Number</label>
                 <input 
                   type="tel" 
@@ -220,7 +215,7 @@ ${deskCSS}
                   className="w-full border-gray-300 rounded text-sm py-2 text-gray-900 placeholder-gray-400" 
                   placeholder="e.g. Website Hero Button" 
                 />
-                <p className="text-[10px] text-[#25D366] mt-1">Will be tracked in your analytics dashboard.</p>
+                <p className="text-[10px] text-brand-deep mt-1">Will be tracked in your analytics dashboard.</p>
               </div>
             )}
           </div>
@@ -231,7 +226,7 @@ ${deskCSS}
               <input type="text" value={buttonText} onChange={e=>setButtonText(e.target.value)} className="w-full border-gray-300 rounded text-sm py-2 mb-3 text-gray-900 placeholder-gray-400" />
               <div className="flex flex-wrap gap-2">
                 {ctaPresets.map(cta => (
-                  <button key={cta} onClick={() => setButtonText(cta)} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-colors">
+                  <button type="button" key={cta} onClick={() => setButtonText(cta)} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-colors">
                     {cta}
                   </button>
                 ))}
@@ -334,7 +329,7 @@ ${deskCSS}
 
       <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         {/* PREVIEW */}
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8 text-center min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+        <div className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-8 text-center min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden ">
           <h3 className="absolute top-4 left-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Live Preview</h3>
           
           {mode === 'inline' && (
@@ -365,12 +360,7 @@ ${deskCSS}
         <div className="bg-gray-900 rounded-2xl shadow-xl border border-gray-800 overflow-hidden relative">
           <div className="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">
             <span className="text-xs font-mono text-gray-400">Generated Code</span>
-            <button 
-              onClick={() => { navigator.clipboard.writeText(code); alert('Copied!'); }}
-              className="text-xs bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded transition-colors"
-            >
-              Copy
-            </button>
+            <CopyButton text={code} disabled={!hasPhone} label={hasPhone ? 'Copy code' : 'Enter your number first'} className="btn-primary px-4 py-2 text-sm shadow-none disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
           <textarea 
             readOnly 

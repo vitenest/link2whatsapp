@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import { getSeoMetadata, getPageContent } from '@/lib/seo';
 import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
-import { LinkGeneratorForm } from './LinkGeneratorForm';
+import { LinkGenerator } from '@/components/home/LinkGenerator';
+import { AdUnit } from '@/components/ads/AdUnit';
 
 const defaultProps = {
   title: 'WhatsApp Link Generator | Create Click-to-Chat Links Free',
@@ -83,9 +84,7 @@ export default async function WhatsAppLinkGeneratorPage() {
         importantNotes={importantNotes}
         relatedTools={relatedTools}
       >
-        <div className="max-w-4xl mx-auto">
-          <LinkGeneratorForm />
-        </div>
+        <LinkGenerator resultAd={<AdUnit type="result" />} />
       </SeoPageStructure>
     </div>
   );

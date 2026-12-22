@@ -7,6 +7,7 @@ import { DashboardSidebar, DashboardMobileNav } from '@/components/dashboard/Das
 
 export const metadata: Metadata = {
   title: 'Dashboard | Link2WhatsApp Analytics',
+  robots: { index: false, follow: false },
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {

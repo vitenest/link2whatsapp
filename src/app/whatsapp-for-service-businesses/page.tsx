@@ -53,11 +53,11 @@ export default function ServiceBusinessIndustryPage() {
   };
 
   return (
-    <IndustryPageStructure content={content}>
+    <IndustryPageStructure content={content} slug={defaultProps.slug}>
        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-         <h3 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Service Quote Link</h3>
+         <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Service Quote Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link so customers can request a quote instantly.</div>
-         <a href="/whatsapp-link-generator?text=Hi%2C%20I%20need%20a%20quote%20for..." className="block w-full bg-[#25D366] text-white text-center py-3 rounded-lg font-bold hover:bg-[#128C7E] transition">Open Link Generator</a>
+         <a href="/whatsapp-link-generator?text=Hi%2C%20I%20need%20a%20quote%20for..." className="btn-primary w-full text-center">Open Link Generator</a>
        </div>
     </IndustryPageStructure>
   );

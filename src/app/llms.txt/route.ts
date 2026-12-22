@@ -1,43 +1,44 @@
-import { NextResponse } from 'next/server';
+import { GUIDES } from '@/lib/guides';
+import { INDUSTRIES, SITE_NAME, SITE_URL, TOOLS } from '@/lib/site';
 
-export async function GET() {
-  const content = `# Link2WhatsApp
+export const dynamic = 'force-static';
 
-## Brand and Product Purpose
-Link2WhatsApp is an independent, free, and privacy-conscious platform designed to help businesses, creators, and individuals generate advanced WhatsApp tools. 
-Our primary purpose is to remove friction from WhatsApp marketing and customer support by providing generators for short links, deep links, floating chat widgets, and QR codes.
+const list = (items: { name: string; slug: string; description: string }[]) =>
+  items.map((i) => `- [${i.name}](${SITE_URL}${i.slug}): ${i.description}`).join('\n');
 
-## Main Tools
-1. **WhatsApp Link Generator** (\`/whatsapp-link-generator\`): Create trackable, shortened WhatsApp deep links with pre-filled messages.
-2. **Floating Button Generator** (\`/whatsapp-floating-button\`): Create an interactive, floating WhatsApp chat button to embed on any website.
-3. **HTML Button Generator** (\`/whatsapp-html-generator\`): Generate raw, accessible HTML/CSS code for embedding static WhatsApp buttons.
-4. **CTA Link Generator** (\`/whatsapp-cta-generator\`): Quick generation of common Call-To-Action (CTA) links for instant messaging.
-5. **Message Template Generator** (\`/whatsapp-message-generator\`): Browse and customize sales, support, and marketing message templates.
+export function GET() {
+  const content = `# ${SITE_NAME}
 
-## Important Pages
-- **Homepage**: https://link2whatsapp.com/
-- **Dashboard**: https://link2whatsapp.com/dashboard (Requires Login)
-- **Login**: https://link2whatsapp.com/login
+> Free, unlimited WhatsApp tools: links, QR codes, chat widgets, buttons and message templates. No signup is needed to create them. A free account adds click tracking.
 
-## Documentation
-Our tools are designed to be self-serve and intuitive. 
-To use any tool:
-1. Navigate to the tool's public page.
-2. Enter your phone number (including country code).
-3. Enter your pre-filled message.
-4. Click "Generate" to receive your URL, QR Code, or HTML snippet.
-All generated assets are completely free to use.
+${SITE_NAME} is independent. It is not affiliated with or endorsed by WhatsApp or Meta.
 
-## Contact
-For inquiries, support, or data privacy requests, please contact the site administrator.
+## How a WhatsApp link works
 
-*Note: Link2WhatsApp is an independent service and is not affiliated with or endorsed by WhatsApp Inc. or Meta Platforms, Inc.*
+- Format: https://wa.me/<number>, where <number> is the country code plus the phone number, digits only.
+- Leave out "+", spaces, dashes, brackets and leading zeros. UK number 07911 123456 becomes https://wa.me/447911123456
+- To pre-fill a message, add ?text= and the URL-encoded message.
+- Links work with WhatsApp and WhatsApp Business on Android, iPhone, web and desktop.
+
+## Tools
+
+${list(TOOLS)}
+- [WhatsApp Country Codes](${SITE_URL}/whatsapp-country-codes): Dial code and wa.me format for every country.
+
+## Guides
+
+${list(GUIDES.map((g) => ({ name: g.title, slug: `/guides/${g.slug}`, description: g.description })))}
+
+## By industry
+
+${list(INDUSTRIES)}
+
+## More
+
+- [FAQ](${SITE_URL}/faq)
+- [About](${SITE_URL}/about)
+- [Contact](${SITE_URL}/contact)
 `;
 
-  return new NextResponse(content, {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=86400',
-    },
-  });
+  return new Response(content, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

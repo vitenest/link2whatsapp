@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getSeoMetadata, getPageContent } from '@/lib/seo';
 import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
+import { AdUnit } from '@/components/ads/AdUnit';
 import { WidgetGeneratorForm } from '@/components/widget/WidgetGeneratorForm';
 
 const defaultProps = {
@@ -80,7 +81,7 @@ export default async function WhatsAppLiveChatWidgetPage() {
         relatedTools={relatedTools}
       >
         <div className="w-full">
-          <WidgetGeneratorForm />
+          <WidgetGeneratorForm resultAd={<AdUnit type="result" />} />
         </div>
       </SeoPageStructure>
     </div>

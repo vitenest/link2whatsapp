@@ -53,12 +53,12 @@ export default function EcommerceIndustryPage() {
   };
 
   return (
-    <IndustryPageStructure content={content}>
+    <IndustryPageStructure content={content} slug={defaultProps.slug}>
        {/* Note: I'll use a generic placeholder or dynamic import if the component path differs. I will import the one from whatsapp-link-generator */}
        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-         <h3 className="text-xl font-bold mb-4 text-center text-gray-900">Create an Ecommerce Chat Link</h3>
+         <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create an Ecommerce Chat Link</h2>
          <div className="text-center text-gray-600 mb-6">Create a link for your store's support number.</div>
-         <a href="/whatsapp-link-generator" className="block w-full bg-[#25D366] text-white text-center py-3 rounded-lg font-bold hover:bg-[#128C7E] transition">Open Link Generator</a>
+         <a href="/whatsapp-link-generator" className="btn-primary w-full text-center">Open Link Generator</a>
        </div>
     </IndustryPageStructure>
   );

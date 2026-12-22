@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Add WhatsApp Live Chat to a Website | Floating Widget Guide',
   description: 'Install floating chat widgets to drastically increase your website conversion and lead generation rates with instant WhatsApp connectivity.',
-};
+  slug: '/guides/how-to-add-whatsapp-live-chat-to-a-website',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Add WhatsApp Live Chat to a Website"
       description="Capture more leads by adding a highly visible, floating WhatsApp widget to the corner of your website."
-      publishDate="2023-10-25"
+      slug="/guides/how-to-add-whatsapp-live-chat-to-a-website"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Button Generator (Floating Mode)",
         url: "/whatsapp-button-generator",

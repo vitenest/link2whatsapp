@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Create a WhatsApp Link With a Message | Guide',
   description: 'Learn how to URL-encode text and create WhatsApp links that automatically pre-fill a message when customers click them.',
-};
+  slug: '/guides/how-to-create-a-whatsapp-link-with-a-message',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Create a WhatsApp Link With a Pre-filled Message"
       description="Increase response rates by pre-filling the exact message you want your customers to send."
-      publishDate="2023-10-05"
+      slug="/guides/how-to-create-a-whatsapp-link-with-a-message"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Message Generator",
         url: "/whatsapp-message-generator",

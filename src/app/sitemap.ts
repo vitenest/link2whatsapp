@@ -1,43 +1,26 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { GUIDES } from '@/lib/guides';
+import { INDUSTRIES, SITE_URL, TOOLS } from '@/lib/site';
 
-const BASE_URL = 'https://link2whatsapp.com';
+// Change a date only when that group of pages really changes. Search engines
+// ignore lastmod on sites where every page always claims to be new.
+const TOOLS_UPDATED = '2026-12-22';
+const CONTENT_UPDATED = '2026-12-22';
+const LEGAL_UPDATED = '2026-09-29';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = [
-    '',
-    '/whatsapp-link-generator',
-    '/whatsapp-qr-code-generator',
-    '/whatsapp-button-generator',
-    '/whatsapp-message-generator',
-    '/whatsapp-campaign-tracker',
-    '/whatsapp-for-ecommerce',
-    '/whatsapp-for-restaurants',
-    '/whatsapp-for-real-estate',
-    '/whatsapp-for-agencies',
-    '/whatsapp-for-local-businesses',
-    '/whatsapp-for-service-businesses',
-    '/guides',
-    '/guides/how-to-create-a-whatsapp-link',
-    '/guides/how-to-create-a-whatsapp-link-with-a-message',
-    '/guides/how-to-create-a-whatsapp-qr-code',
-    '/guides/how-to-add-whatsapp-to-a-website',
-    '/guides/how-to-add-a-whatsapp-chat-button',
-    '/guides/how-to-add-whatsapp-live-chat-to-a-website',
-    '/guides/how-to-track-whatsapp-link-clicks',
-    '/guides/how-to-track-whatsapp-qr-scans',
-    '/guides/how-to-create-whatsapp-links-for-business',
-    '/guides/how-to-use-whatsapp-links-for-marketing',
-    '/about',
-    '/contact',
-    '/privacy',
-    '/terms',
-    '/faq',
-  ];
+  const entry = (slug: string, lastModified: string) => ({ url: `${SITE_URL}${slug}`, lastModified });
 
-  return routes.map((route) => ({
-    url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: route === '' ? 1 : 0.9,
-  }));
+  return [
+    entry('', TOOLS_UPDATED),
+    entry('/tools', TOOLS_UPDATED),
+    ...TOOLS.map((t) => entry(t.slug, TOOLS_UPDATED)),
+    entry('/whatsapp-country-codes', TOOLS_UPDATED),
+    ...INDUSTRIES.map((i) => entry(i.slug, CONTENT_UPDATED)),
+    entry('/guides', CONTENT_UPDATED),
+    ...GUIDES.map((g) => entry(`/guides/${g.slug}`, CONTENT_UPDATED)),
+    entry('/faq', CONTENT_UPDATED),
+    entry('/about', CONTENT_UPDATED),
+    ...['/contact', '/privacy', '/terms'].map((slug) => entry(slug, LEGAL_UPDATED)),
+  ];
 }

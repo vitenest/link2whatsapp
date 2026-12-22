@@ -1,17 +1,20 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'How to Add a WhatsApp Chat Button | HTML Code Generator',
   description: 'Design and embed responsive HTML/CSS WhatsApp buttons seamlessly into your website layout to improve customer communication.',
-};
+  slug: '/guides/how-to-add-a-whatsapp-chat-button',
+  type: 'article',
+});
 
 export default function GuidePage() {
   return (
     <GuidePageStructure
       title="How to Add a WhatsApp Chat Button"
       description="Create beautiful, responsive inline buttons to place exactly where your customers need them most."
-      publishDate="2023-10-20"
+      slug="/guides/how-to-add-a-whatsapp-chat-button"
+      publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Button Generator",
         url: "/whatsapp-button-generator",
