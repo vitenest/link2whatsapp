@@ -59,7 +59,7 @@ export function SeoPageStructure({
       >
         <AdPlace name="above-tool" className="mt-8" />
       </PageHero>
-      <div className={overlap}>
+      <div id="tool" className={overlap}>
         <ToolLayoutWithAds>{children}</ToolLayoutWithAds>
       </div>
 

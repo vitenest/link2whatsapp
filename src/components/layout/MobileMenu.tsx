@@ -7,7 +7,15 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="lg:hidden">
+    <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
+      <a
+        href="https://vitenest.com/products"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-white/40 bg-white/10 px-3 text-[13px] font-semibold min-[375px]:px-4 min-[375px]:text-sm text-white transition-colors hover:bg-white/20"
+      >
+        More Tools
+      </a>
       <button 
         onClick={() => setIsOpen(!isOpen)}
         className="p-2 text-white focus:outline-none focus:ring-2 focus:ring-brand rounded-md"

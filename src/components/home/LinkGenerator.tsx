@@ -279,15 +279,15 @@ export function LinkGenerator() {
                   </a>
                   {/* The other tools pick up the number and message from the saved draft. */}
                   <Link
-                    href={result.tracked ? `/whatsapp-qr-code-generator?link=${encodeURIComponent(result.url)}` : '/whatsapp-qr-code-generator'}
+                    href={result.tracked ? `/whatsapp-qr-code-generator?link=${encodeURIComponent(result.url)}#tool` : '/whatsapp-qr-code-generator#tool'}
                     className="btn-secondary px-3 text-sm"
                   >
                     <QrCode size={16} /> Style QR
                   </Link>
-                  <Link href="/whatsapp-button-generator" className="btn-secondary px-3 text-sm">
+                  <Link href="/whatsapp-button-generator#tool" className="btn-secondary px-3 text-sm">
                     <MousePointerClick size={16} /> Make button
                   </Link>
-                  <Link href="/whatsapp-live-chat-widget" className="btn-secondary px-3 text-sm">
+                  <Link href="/whatsapp-live-chat-widget#tool" className="btn-secondary px-3 text-sm">
                     <MessageCircle size={16} /> Chat widget
                   </Link>
                 </div>
