@@ -72,7 +72,7 @@ export default function CreateCampaignPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Summer Sale 2026"
                 required
-                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900"
+                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-brand focus:ring-brand py-3 px-4 bg-gray-50 text-gray-900"
               />
             </div>
             
@@ -83,7 +83,7 @@ export default function CreateCampaignPage() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Internal notes about this campaign"
                 rows={3}
-                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900 resize-none"
+                className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-brand focus:ring-brand py-3 px-4 bg-gray-50 text-gray-900 resize-none"
               />
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function CreateCampaignPage() {
                   value={utmSource}
                   onChange={(e) => setUtmSource(e.target.value)}
                   placeholder="e.g. instagram"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900"
+                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-brand focus:ring-brand py-3 px-4 bg-gray-50 text-gray-900"
                 />
               </div>
               <div>
@@ -110,7 +110,7 @@ export default function CreateCampaignPage() {
                   value={utmMedium}
                   onChange={(e) => setUtmMedium(e.target.value)}
                   placeholder="e.g. social"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900"
+                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-brand focus:ring-brand py-3 px-4 bg-gray-50 text-gray-900"
                 />
               </div>
               <div className="md:col-span-2">
@@ -120,7 +120,7 @@ export default function CreateCampaignPage() {
                   value={utmCampaign}
                   onChange={(e) => setUtmCampaign(e.target.value)}
                   placeholder="e.g. summer_sale"
-                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-[#25D366] focus:ring-[#25D366] py-3 px-4 bg-gray-50 text-gray-900"
+                  className="w-full border border-gray-300 rounded-lg shadow-sm focus:border-brand focus:ring-brand py-3 px-4 bg-gray-50 text-gray-900"
                 />
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function CreateCampaignPage() {
             <button 
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-[#25D366] text-white font-semibold py-3 rounded-lg hover:bg-[#128C7E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 bg-brand text-white font-semibold py-3 rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Creating...' : 'Create Campaign'}
             </button>

@@ -1,11 +1,12 @@
 import { Metadata } from 'next';
 import { getSeoMetadata, getPageContent } from '@/lib/seo';
 import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
+import { MessageLibrary } from '@/components/message/MessageLibrary';
 import { MessageGeneratorForm } from '@/components/message/MessageGeneratorForm';
 
 const defaultProps = {
-  title: 'WhatsApp Message Generator | Free Templates & Scripts',
-  description: 'Generate professional, ready-to-use WhatsApp messages for your business. Customize templates and instantly create a click-to-chat WhatsApp link.',
+  title: 'WhatsApp Business Message Templates: Copy Free Examples',
+  description: 'Copy free WhatsApp Business message templates: greeting, away, reminder, order, payment and review messages in English and Spanish. Edit and share as a link.',
   slug: '/whatsapp-message-generator'
 };
 
@@ -15,13 +16,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WhatsAppMessageGeneratorPage() {
   const content = await getPageContent(defaultProps.slug, {
-    h1: 'WhatsApp Message Generator',
-    intro: 'Generate professional, ready-to-use WhatsApp messages for sales, support, and marketing. Customize templates to fit your business communication perfectly.',
-    directAnswer: 'A WhatsApp message generator is a tool providing fill-in-the-blank message templates for business scenarios like sales, customer support, and appointment reminders. Once customized, the tool automatically converts your text into a properly formatted WhatsApp click-to-chat link that can be shared instantly.',
+    h1: 'WhatsApp Business message templates',
+    intro: 'Pick a message, add your details, then copy it or turn it into a WhatsApp link.',
+    directAnswer: 'A good WhatsApp Business message says who you are, why you are writing and what to do next, in two or three short sentences. The templates here cover greetings, away messages, reminders, orders, payments, reviews and sales. Copy one, replace the words in brackets and send it.',
     faq: [
       {
+        question: "What is a good WhatsApp Business greeting message?",
+        answer: "Thank the customer, say when you will reply and ask for what you need. For example: Hi there! Thanks for your message. What can we help you with today?"
+      },
+      {
+        question: "How do I set a greeting or away message in WhatsApp Business?",
+        answer: "Open the WhatsApp Business app, go to Business tools and choose Greeting message or Away message. Turn it on, paste your text and save. For the away message, also choose when it is sent."
+      },
+      {
         question: "Can I use formatting in WhatsApp messages?",
-        answer: "Yes. WhatsApp supports basic formatting. You can use asterisks for *bold*, underscores for _italics_, and tildes for ~strikethrough~. Our generator supports these natively."
+        answer: "Yes. WhatsApp supports basic formatting. You can use asterisks for *bold*, underscores for _italics_, and tildes for ~strikethrough~."
       },
       {
         question: "Do these templates work on WhatsApp Business?",
@@ -36,7 +45,7 @@ export default async function WhatsAppMessageGeneratorPage() {
 
   const stepByStep = [
     "Select the category that matches your goal (e.g., Sales, Support, General).",
-    "Browse the curated list of proven message templates.",
+    "Pick one of the suggested messages.",
     "Fill in the optional blanks like customer name, product, or custom offer.",
     "Review your customized message in the preview window.",
     "Click 'Create WhatsApp Link' to automatically convert your message into an actionable URL."
@@ -61,7 +70,7 @@ export default async function WhatsAppMessageGeneratorPage() {
   ];
 
   const relatedTools = [
-    { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' },
+    { name: 'WhatsApp Link Generator', url: '/' },
     { name: 'WhatsApp Button Generator', url: '/whatsapp-button-generator' },
     { name: 'WhatsApp Campaign Tracker', url: '/whatsapp-campaign-tracker' }
   ];
@@ -76,8 +85,9 @@ export default async function WhatsAppMessageGeneratorPage() {
         useCases={useCases}
         importantNotes={importantNotes}
         relatedTools={relatedTools}
+        extra={<MessageLibrary />}
       >
-        <div className="max-w-4xl mx-auto w-full">
+        <div className="max-w-5xl mx-auto w-full">
           <MessageGeneratorForm initialCategory="General" />
         </div>
       </SeoPageStructure>

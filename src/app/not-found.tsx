@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CONTACT_URL } from '@/lib/site';
 
 export default function NotFound() {
   return (
@@ -14,12 +15,12 @@ export default function NotFound() {
           We couldn't find the page you're looking for. It might have been moved, deleted, or you may have mistyped the address.
         </p>
         <div className="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:space-x-4 justify-center">
-          <Link href="/" className="inline-flex justify-center items-center bg-[#25D366] text-white font-semibold py-2 px-6 rounded-lg hover:bg-[#128C7E] transition-colors">
+          <Link href="/" className="inline-flex justify-center items-center bg-brand text-brand-ink font-semibold py-2 px-6 rounded-lg hover:bg-brand-hover transition-colors">
             Go Home
           </Link>
-          <Link href="/contact" className="inline-flex justify-center items-center bg-white text-gray-700 font-semibold py-2 px-6 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+          <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex justify-center items-center bg-white text-gray-700 font-semibold py-2 px-6 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
             Contact Support
-          </Link>
+          </a>
         </div>
       </div>
     </div>

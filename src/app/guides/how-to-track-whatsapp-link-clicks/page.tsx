@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Track WhatsApp Link Clicks | Campaign Analytics',
-  description: 'Move beyond standard links. Learn how to track clicks, devices, and geographic data for your WhatsApp marketing campaigns.',
+  title: 'How to Track WhatsApp Link Clicks (Free Method)',
+  description: 'wa.me links have no click counter. See how to track WhatsApp link clicks by day, device and source with a short link and a free dashboard.',
   slug: '/guides/how-to-track-whatsapp-link-clicks',
   type: 'article',
 });
@@ -18,7 +18,7 @@ export default function GuidePage() {
       relatedTool={{
         name: "WhatsApp Campaign Tracker",
         url: "/whatsapp-campaign-tracker",
-        description: "Create your free account to generate short links and view real-time click analytics."
+        description: "Create your free account to generate short links and see your click counts."
       }}
     >
       <h2>The Problem with Standard Links</h2>
@@ -49,7 +49,7 @@ export default function GuidePage() {
       </p>
       <ul>
         <li><strong>Click Volume over Time:</strong> Identify peak engagement hours.</li>
-        <li><strong>Geographic Location:</strong> See which countries or cities are driving the most traffic.</li>
+        <li><strong>Country:</strong> See the visitor's country, where available.</li>
         <li><strong>Device Breakdown:</strong> Know if your audience is primarily on Mobile or Desktop.</li>
         <li><strong>Referrer Data:</strong> (When available) see if the click came from Facebook, Twitter, or a direct link.</li>
       </ul>

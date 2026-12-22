@@ -34,7 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <div className="flex-1 hidden md:block" />
               <div className="flex items-center gap-4">
                 <span className="text-sm font-medium text-gray-700 hidden sm:inline-block">{session.user?.name || session.user?.email}</span>
-                <div className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center text-white font-bold uppercase shadow-sm">
+                <div className="h-8 w-8 rounded-full bg-brand flex items-center justify-center text-white font-bold uppercase shadow-sm">
                   {session.user?.name?.[0] || session.user?.email?.[0] || 'U'}
                 </div>
               </div>

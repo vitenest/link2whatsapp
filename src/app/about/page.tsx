@@ -1,16 +1,21 @@
+import { JsonLd } from '@/components/seo/JsonLd';
+import { pageSchema } from '@/lib/schema';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
+import { AdPlace } from '@/components/ads/AdPlace';
 
 export const metadata = pageMetadata({
-  title: 'About Us | Link2WhatsApp',
-  description: 'Learn more about Link2WhatsApp, an independent toolset for creating and managing WhatsApp links and utilities.',
+  title: 'About Link2WhatsApp: Free, Independent WhatsApp Tools',
+  description: 'Link2WhatsApp makes free tools for WhatsApp links, QR codes and website chat. See who runs it, what it offers and how it relates to WhatsApp.',
   slug: '/about',
 });
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-10 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-8 md:p-12">
+    <div className="min-h-screen bg-canvas pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+      <JsonLd data={pageSchema({ type: 'AboutPage', name: 'About Link2WhatsApp', slug: '/about' })} />
+      <AdPlace name="above-tool" className="pb-10" />
+      <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-gray-200 p-8 md:p-12">
         <h1 className="text-4xl font-extrabold text-gray-900 mb-6">About Link2WhatsApp</h1>
         
         <div className="prose prose-lg prose-green text-gray-700 prose-headings:text-gray-900 prose-p:text-gray-700 prose-strong:text-gray-900 prose-li:text-gray-700">
@@ -30,24 +35,25 @@ export default function AboutPage() {
             In today's fast-paced digital economy, reducing friction between a business and its customers is paramount. We realized that while WhatsApp is the most popular messaging app in the world, generating proper click-to-chat links, tracking their performance, and managing offline QR codes remained unnecessarily complicated for many small business owners.
           </p>
           <p>
-            Our mission is to simplify this process. We provide a suite of intuitive tools—from standard link generators to advanced dynamic QR codes and campaign tracking—allowing businesses to seamlessly connect their online marketing and physical presence directly to their WhatsApp inbox.
+            Our mission is to simplify this process. We provide a suite of intuitive tools—from standard link generators to custom QR codes and campaign tracking—allowing businesses to seamlessly connect their online marketing and physical presence directly to their WhatsApp inbox.
           </p>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">What We Build</h2>
           <ul className="space-y-4 list-disc pl-5">
             <li><strong>Generators:</strong> Easy-to-use tools for generating <code>wa.me</code> links with pre-filled messages.</li>
-            <li><strong>QR Codes:</strong> High-resolution, dynamic QR codes designed specifically for print and physical marketing.</li>
+            <li><strong>QR Codes:</strong> High-resolution QR codes made for print and physical marketing.</li>
             <li><strong>Website Widgets:</strong> floating HTML chat buttons that businesses can embed to increase conversions.</li>
             <li><strong>Analytics:</strong> Privacy-first tracking systems to help agencies and marketers measure the ROI of their click-to-WhatsApp ad campaigns.</li>
           </ul>
 
           <div className="mt-12 text-center">
-            <Link href="/" className="inline-block bg-[#25D366] text-white font-bold py-3 px-8 rounded-lg hover:bg-[#128C7E] transition-colors">
+            <Link href="/" className="inline-block bg-brand text-white font-bold py-3 px-8 rounded-lg hover:bg-brand-hover transition-colors">
               Try our tools for free
             </Link>
           </div>
         </div>
       </div>
+      <AdPlace name="section-1" className="pt-10" />
     </div>
   );
 }

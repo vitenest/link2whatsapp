@@ -2,18 +2,36 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* WhatsApp's own palette: green, teal green, chat bubble and cream */
   --color-brand: #25d366;
+  --color-brand-hover: #1fc25c;
   --color-brand-dark: #128c7e;
   --color-brand-deep: #075e54;
-  --color-brand-ink: #054c44;
-  --color-brand-soft: #e8f8f0;
-  --color-brand-mist: #dcf8c6;
-  --color-canvas: #f7faf8;
+  --color-brand-ink: #052e26;
+  --color-brand-soft: #e7f8ec;
+  --color-brand-mist: #d9fdd3;
+  --color-canvas: #fcf5eb;
+  /* WhatsApp's neutrals in place of the default grays */
+  --color-gray-50: #f7f8fa;
+  --color-gray-100: #f0f2f5;
+  --color-gray-200: #e3e6e8;
+  --color-gray-300: #c9d0d4;
+  --color-gray-400: #8696a0;
+  --color-gray-500: #5e6f79;
+  --color-gray-600: #4f5f69;
+  --color-gray-700: #3b4a54;
+  --color-gray-800: #202c33;
+  --color-gray-900: #111b21;
 }
 
 @layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
   html {
     color-scheme: light;
     scroll-padding-top: 5.5rem;
@@ -30,16 +48,40 @@
 
 @layer components {
   .field {
-    @apply w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 shadow-sm transition-colors placeholder:text-gray-500 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15;
+    @apply w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-colors placeholder:text-gray-500 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-bold text-brand-ink shadow-lg shadow-brand/25 transition-colors hover:bg-brand-deep hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 font-bold text-brand-ink transition-colors hover:bg-brand-hover;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-6 py-3.5 font-semibold text-gray-800 transition-colors hover:border-brand hover:bg-brand-soft;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-3.5 font-semibold text-gray-800 transition-colors hover:border-brand hover:bg-brand-soft;
   }
   .card {
-    @apply rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(5,76,68,0.04),0_12px_32px_-12px_rgba(5,76,68,0.14)];
+    @apply rounded-3xl border border-gray-200 bg-white shadow-[0_24px_48px_-32px_rgba(5,46,38,0.35)];
+  }
+  /* Filled by ViteNest. Takes no space until an ad is there. */
+  .ad-place:empty {
+    display: none;
+  }
+  .ad-place::before {
+    content: "Advertisement";
+    @apply mb-1 block text-center text-[10px] uppercase leading-4 tracking-widest;
+    opacity: 0.75;
+  }
+  /* Chat wallpaper, drawn in the text color */
+  .doodle {
+    position: relative;
+    isolation: isolate;
+  }
+  .doodle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: currentColor;
+    opacity: 0.07;
+    mask: url("/chat-pattern.svg") 0 0 / 280px;
+    pointer-events: none;
   }
   /* Long pages: skip rendering work for sections that are far off screen. */
   .defer {

@@ -39,7 +39,7 @@ export function CampaignsTable({ initialCampaigns }: { initialCampaigns: any[] }
                 <tr key={campaign.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900 flex items-center gap-2">
-                      <Folder size={16} className="text-[#25D366]" />
+                      <Folder size={16} className="text-brand" />
                       {campaign.name}
                     </div>
                     {campaign.description && <div className="text-xs text-gray-500 mt-0.5">{campaign.description}</div>}
@@ -60,7 +60,7 @@ export function CampaignsTable({ initialCampaigns }: { initialCampaigns: any[] }
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3 text-gray-400">
-                      <Link href={`/dashboard/analytics/campaigns/${campaign.id}`} className="hover:text-[#25D366]" title="Analytics">
+                      <Link href={`/dashboard/analytics/campaigns/${campaign.id}`} className="hover:text-brand" title="Analytics">
                         <BarChart2 size={18} />
                       </Link>
                       <Link href={`/dashboard/campaigns/${campaign.id}/edit`} className="hover:text-blue-500" title="Edit">
@@ -80,7 +80,7 @@ export function CampaignsTable({ initialCampaigns }: { initialCampaigns: any[] }
                 <div className="flex flex-col items-center gap-2">
                   <Folder size={24} className="text-gray-300" />
                   <p>No campaigns created yet.</p>
-                  <Link href="/dashboard/campaigns/create" className="text-[#25D366] font-medium hover:underline mt-2">
+                  <Link href="/dashboard/campaigns/create" className="text-brand-deep font-medium hover:underline mt-2">
                     Create your first campaign
                   </Link>
                 </div>

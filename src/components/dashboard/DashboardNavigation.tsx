@@ -29,7 +29,7 @@ export function DashboardSidebar() {
     <div className="flex flex-col h-full bg-white">
       <div className="p-6 pb-2">
         <Link href="/" className="flex items-center gap-2">
-          <div className="bg-[#25D366] text-white p-1.5 rounded-lg">
+          <div className="bg-brand text-white p-1.5 rounded-lg">
              <MessageSquare size={20} />
           </div>
           <span className="text-xl font-extrabold text-gray-900 tracking-tight">Link2WA</span>
@@ -45,11 +45,11 @@ export function DashboardSidebar() {
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive 
-                  ? 'bg-[#E8F8F0] text-[#075E54]' 
+                  ? 'bg-brand-soft text-brand-deep' 
                   : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }`}
             >
-              <item.icon size={18} className={isActive ? 'text-[#25D366]' : 'text-gray-400'} />
+              <item.icon size={18} className={isActive ? 'text-brand' : 'text-gray-400'} />
               {item.name}
             </Link>
           );
@@ -89,7 +89,7 @@ export function DashboardMobileNav() {
             key={item.name}
             href={item.href}
             className={`flex flex-col items-center p-2 rounded-lg min-w-[64px] ${
-              isActive ? 'text-[#25D366]' : 'text-gray-500'
+              isActive ? 'text-brand' : 'text-gray-500'
             }`}
           >
             <item.icon size={20} className={isActive ? 'mb-1' : 'mb-1 opacity-80'} />

@@ -34,7 +34,7 @@ export default async function CampaignsDashboardPage() {
         </div>
         <Link 
           href="/dashboard/campaigns/create" 
-          className="flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#128C7E] transition-colors shadow-sm"
+          className="flex items-center gap-2 bg-brand text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-hover transition-colors shadow-sm"
         >
           <Plus size={18} />
           <span>New Campaign</span>

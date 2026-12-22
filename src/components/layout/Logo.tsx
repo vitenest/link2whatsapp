@@ -11,9 +11,8 @@ export function WhatsAppIcon({ className = '' }: { className?: string }) {
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-      <WhatsAppIcon className="h-6 w-6 text-brand" />
-      <span>Link<span className="text-brand">2</span>WhatsApp</span>
+    <span className="text-xl font-semibold tracking-tight">
+      Link<span className="text-brand">2</span>WhatsApp
     </span>
   );
 }

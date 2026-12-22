@@ -69,7 +69,7 @@ export function AnalyticsDashboard({ initialStats, links, campaigns }: any) {
           
           <select 
             value={dateRange} onChange={(e) => setDateRange(e.target.value)}
-            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-[#25D366] focus:border-[#25D366]"
+            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-brand focus:border-brand"
           >
             <option value="7d">Last 7 Days</option>
             <option value="30d">Last 30 Days</option>
@@ -79,7 +79,7 @@ export function AnalyticsDashboard({ initialStats, links, campaigns }: any) {
 
           <select 
             value={filterType} onChange={(e) => setFilterType(e.target.value)}
-            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-[#25D366] focus:border-[#25D366]"
+            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-brand focus:border-brand"
           >
             <option value="ALL">All Types</option>
             <option value="LINK">Standard Links</option>
@@ -89,7 +89,7 @@ export function AnalyticsDashboard({ initialStats, links, campaigns }: any) {
 
           <select 
             value={filterCampaign} onChange={(e) => setFilterCampaign(e.target.value)}
-            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-[#25D366] focus:border-[#25D366]"
+            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-brand focus:border-brand"
           >
             <option value="ALL">All Campaigns</option>
             {campaigns.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -97,7 +97,7 @@ export function AnalyticsDashboard({ initialStats, links, campaigns }: any) {
 
           <select 
             value={filterSource} onChange={(e) => setFilterSource(e.target.value)}
-            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-[#25D366] focus:border-[#25D366]"
+            className="bg-gray-50 border border-gray-200 text-sm rounded-lg px-3 py-2 focus:ring-brand focus:border-brand"
           >
             <option value="ALL">All Sources</option>
             {/* These could be dynamic based on distinct sources, hardcoding common ones for UI */}
@@ -135,7 +135,7 @@ export function AnalyticsDashboard({ initialStats, links, campaigns }: any) {
         </div>
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
           <div className="flex items-center text-gray-500 mb-2">
-            <QrCode size={20} className="mr-2 text-[#25D366]" />
+            <QrCode size={20} className="mr-2 text-brand" />
             <h3 className="font-semibold">QR Scans</h3>
           </div>
           <p className="text-3xl font-bold text-gray-900">{stats.qrScans.toLocaleString()}</p>

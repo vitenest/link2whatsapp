@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Create a WhatsApp QR Code | Print Marketing Guide',
-  description: 'A complete guide on generating scannable WhatsApp QR codes for business cards, flyers, and physical retail stores.',
+  title: 'How to Create a WhatsApp QR Code for Your Business',
+  description: 'Make a WhatsApp QR code that opens a chat with your business. Covers size, color, logo and testing for cards, flyers, menus and shop windows.',
   slug: '/guides/how-to-create-a-whatsapp-qr-code',
   type: 'article',
 });

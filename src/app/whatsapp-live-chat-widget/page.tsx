@@ -1,12 +1,11 @@
 import { Metadata } from 'next';
 import { getSeoMetadata, getPageContent } from '@/lib/seo';
 import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
-import { AdUnit } from '@/components/ads/AdUnit';
 import { WidgetGeneratorForm } from '@/components/widget/WidgetGeneratorForm';
 
 const defaultProps = {
-  title: 'WhatsApp Live Chat Widget Generator',
-  description: 'Create a free WhatsApp live chat widget for your website. Allow customers to chat with you directly from your site via WhatsApp without any coding.',
+  title: 'Free WhatsApp Chat Widget for Websites (Copy Code)',
+  description: 'Add a free WhatsApp chat widget to your website. Set the greeting, text and position, then copy the code for HTML, WordPress, Shopify or React.',
   slug: '/whatsapp-live-chat-widget'
 };
 
@@ -16,9 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WhatsAppLiveChatWidgetPage() {
   const content = await getPageContent(defaultProps.slug, {
-    h1: 'WhatsApp Live Chat Widget Generator',
+    h1: 'WhatsApp chat widget for your website',
     intro: 'Add a floating WhatsApp chat button to your website. Visitors can click the button to instantly message your business on WhatsApp.',
-    directAnswer: 'A WhatsApp live chat widget is a small floating button that appears on your website (usually in the bottom right corner). When a visitor clicks it, it opens a chat window that links directly to your WhatsApp Business number, allowing them to instantly send you a message. It provides a seamless customer support experience without requiring complex live chat software.',
+    directAnswer: 'A WhatsApp live chat widget is a small floating button that appears on your website (usually in the bottom right corner). When a visitor clicks it, WhatsApp opens with a chat to your number, and their message arrives in the WhatsApp app you already use. You need no live chat software and no monthly plan.',
     faq: [
       {
         question: "Is the WhatsApp chat widget free?",
@@ -39,7 +38,7 @@ export default async function WhatsAppLiveChatWidgetPage() {
     "Enter your full WhatsApp or WhatsApp Business number including the country code.",
     "(Optional) Add a pre-filled message that customers will send upon clicking.",
     "Customize the widget's appearance, position, and greeting text.",
-    "Click the 'Copy Code' button to get the generated HTML snippet.",
+    "Press Generate Code, then copy the code for your platform.",
     "Paste the code into your website's footer or before the closing </body> tag."
   ];
 
@@ -64,13 +63,13 @@ export default async function WhatsAppLiveChatWidgetPage() {
   ];
 
   const relatedTools = [
-    { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' },
+    { name: 'WhatsApp Link Generator', url: '/' },
     { name: 'WhatsApp Button Generator', url: '/whatsapp-button-generator' },
     { name: 'WhatsApp QR Code Generator', url: '/whatsapp-qr-code-generator' }
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#F7FAF8]">
+    <div className="flex flex-col min-h-screen bg-canvas">
       <SeoPageStructure 
         content={content} 
         howItWorks="Our tool generates a customizable HTML, CSS, and JavaScript snippet that you can embed on your website. This snippet creates a floating button that, when clicked, redirects the user to a wa.me URL with your phone number and pre-filled message. On desktop, it opens WhatsApp Web, and on mobile, it opens the WhatsApp app."
@@ -81,7 +80,7 @@ export default async function WhatsAppLiveChatWidgetPage() {
         relatedTools={relatedTools}
       >
         <div className="w-full">
-          <WidgetGeneratorForm resultAd={<AdUnit type="result" />} />
+          <WidgetGeneratorForm />
         </div>
       </SeoPageStructure>
     </div>

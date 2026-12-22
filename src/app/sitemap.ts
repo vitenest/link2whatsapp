@@ -21,6 +21,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GUIDES.map((g) => entry(`/guides/${g.slug}`, CONTENT_UPDATED)),
     entry('/faq', CONTENT_UPDATED),
     entry('/about', CONTENT_UPDATED),
-    ...['/contact', '/privacy', '/terms'].map((slug) => entry(slug, LEGAL_UPDATED)),
+    ...['/privacy', '/terms'].map((slug) => entry(slug, LEGAL_UPDATED)),
   ];
 }

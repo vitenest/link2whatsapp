@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Add a WhatsApp Chat Button | HTML Code Generator',
-  description: 'Design and embed responsive HTML/CSS WhatsApp buttons seamlessly into your website layout to improve customer communication.',
+  title: 'How to Add a WhatsApp Button to a Website (HTML Code)',
+  description: 'Copy the HTML for a WhatsApp chat button, inline or floating, and paste it into your site. Includes placement tips and button text that is clear.',
   slug: '/guides/how-to-add-a-whatsapp-chat-button',
   type: 'article',
 });

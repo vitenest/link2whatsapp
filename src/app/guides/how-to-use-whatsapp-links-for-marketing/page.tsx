@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Use WhatsApp Links for Marketing | Advanced Strategies',
-  description: 'Advanced strategies for Facebook Ads, Instagram bios, and influencer tracking using WhatsApp click-to-chat links.',
+  title: 'WhatsApp Marketing With Links: Ads, Bios and Print',
+  description: 'Use WhatsApp links in ads, Instagram and TikTok bios, email and packaging. Practical ideas, message examples and how to compare what works.',
   slug: '/guides/how-to-use-whatsapp-links-for-marketing',
   type: 'article',
 });

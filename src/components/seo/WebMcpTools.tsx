@@ -49,6 +49,44 @@ export function WebMcpTools() {
       },
     });
 
+    // Data below is loaded only when an agent asks, to keep pages light.
+    void register({
+      name: 'get_whatsapp_message_templates',
+      description: 'Get ready-made WhatsApp Business messages: greeting, away, sales, support, reminders, orders, payments and reviews. Text in [brackets] is for the user to fill in.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          category: { type: 'string', description: 'Optional category, for example "Greeting", "Away" or "Payments". Leave out for all.' },
+          language: { type: 'string', enum: ['en', 'es'], description: 'English (default) or Spanish.' },
+        },
+      },
+      annotations: { readOnlyHint: true },
+      execute: async (input) => {
+        const { messageTemplates } = await import('@/components/message/templates');
+        const wanted = text(input.category).trim().toLowerCase();
+        const found = messageTemplates.filter((t) => !wanted || t.category.toLowerCase() === wanted);
+        if (!found.length) return { error: 'Unknown category.', categories: [...new Set(messageTemplates.map((t) => t.category))] };
+        return { templates: found.map((t) => ({ category: t.category, tone: t.tone, text: input.language === 'es' ? t.es : t.template })) };
+      },
+    });
+
+    void register({
+      name: 'find_country_code',
+      description: 'Find the WhatsApp dial code for a country, for use in a wa.me link.',
+      inputSchema: {
+        type: 'object',
+        properties: { country: { type: 'string', description: 'Country name or two-letter code, for example "India" or "IN".' } },
+        required: ['country'],
+      },
+      annotations: { readOnlyHint: true },
+      execute: async (input) => {
+        const { COUNTRIES } = await import('@/lib/countries');
+        const wanted = text(input.country).trim().toLowerCase();
+        const matches = wanted ? COUNTRIES.filter((c) => c.iso.toLowerCase() === wanted || c.name.toLowerCase().includes(wanted)) : [];
+        return matches.length ? { countries: matches } : { error: 'No country matches that name.' };
+      },
+    });
+
     void register({
       name: 'list_whatsapp_tools',
       description: 'List the free WhatsApp tools on this site with their URLs.',

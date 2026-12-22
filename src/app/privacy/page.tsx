@@ -8,8 +8,8 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-10 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-8 md:p-12">
+    <div className="min-h-screen bg-canvas pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-gray-200 p-8 md:p-12">
         <h1 className="text-4xl font-extrabold text-gray-900 mb-4">Privacy Policy</h1>
         <p className="text-gray-500 mb-8">Last Updated: October 2023</p>
         
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">3. Cookies</h2>
           <p className="mb-4">
-            We use cookies to maintain your session (keeping you logged in), enforce security (CSRF protection), and analyze how our website is used. You can control cookie preferences through your browser settings, though disabling essential cookies may prevent you from logging into your dashboard.
+            We use cookies to maintain your session (keeping you logged in), enforce security (CSRF protection), and analyze how our website is used, for example with tools loaded through Google Tag Manager. You can control cookie preferences through your browser settings, though disabling essential cookies may prevent you from logging into your dashboard.
           </p>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">4. Advertising</h2>

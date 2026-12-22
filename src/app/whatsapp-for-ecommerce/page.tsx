@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Ecommerce | Boost Sales & Reduce Cart Abandonment',
-  description: 'Learn how to use WhatsApp click-to-chat links and QR codes to increase ecommerce conversions, recover abandoned carts, and provide instant support.',
+  title: 'WhatsApp for Ecommerce: Support, Orders and Cart Messages',
+  description: 'Use WhatsApp in your online store to answer product questions, send order updates and follow up on carts. Free link, button and message examples.',
   slug: '/whatsapp-for-ecommerce'
 };
 
@@ -55,7 +55,7 @@ export default function EcommerceIndustryPage() {
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
        {/* Note: I'll use a generic placeholder or dynamic import if the component path differs. I will import the one from whatsapp-link-generator */}
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create an Ecommerce Chat Link</h2>
          <div className="text-center text-gray-600 mb-6">Create a link for your store's support number.</div>
          <a href="/whatsapp-link-generator" className="btn-primary w-full text-center">Open Link Generator</a>

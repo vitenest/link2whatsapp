@@ -61,11 +61,11 @@ export function LinksTable({ initialLinks }: { initialLinks: any[] }) {
               <tr key={link.id} className="hover:bg-gray-50/50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="font-medium text-gray-900">{link.name || 'No Internal Name'}</div>
-                  <div className="text-xs text-[#075E54] mt-0.5">{link.campaign?.name || 'No Campaign Selected'}</div>
+                  <div className="text-xs text-brand-deep mt-0.5">{link.campaign?.name || 'No Campaign Selected'}</div>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
-                    <a href={`/go/${link.shortId}`} target="_blank" className="font-medium text-[#25D366] hover:underline">
+                    <a href={`/go/${link.shortId}`} target="_blank" className="font-medium text-brand-deep hover:underline">
                       /go/{link.shortId}
                     </a>
                     <button onClick={() => handleCopy(link.shortId)} className="text-gray-400 hover:text-gray-900 transition-colors">
@@ -95,7 +95,7 @@ export function LinksTable({ initialLinks }: { initialLinks: any[] }) {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex items-center justify-end gap-3 text-gray-400">
-                    <Link href={`/dashboard/links/${link.id}`} className="hover:text-[#25D366]" title="Analytics">
+                    <Link href={`/dashboard/links/${link.id}`} className="hover:text-brand" title="Analytics">
                       <BarChart2 size={18} />
                     </Link>
                     <button onClick={() => handleDelete(link.id)} className="hover:text-red-500 transition-colors" title="Delete">
@@ -111,7 +111,7 @@ export function LinksTable({ initialLinks }: { initialLinks: any[] }) {
                 <div className="flex flex-col items-center gap-2">
                   <ExternalLink size={24} className="text-gray-300" />
                   <p>You haven't created any tracking links yet.</p>
-                  <Link href="/whatsapp-link-generator" className="text-[#25D366] font-medium hover:underline mt-2">
+                  <Link href="/whatsapp-link-generator" className="text-brand-deep font-medium hover:underline mt-2">
                     Create your first link
                   </Link>
                 </div>

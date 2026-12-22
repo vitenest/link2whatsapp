@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Service Businesses | Quotes & Client Management',
-  description: 'How plumbers, electricians, cleaners, and other service businesses use WhatsApp links to generate quotes, schedule jobs, and communicate with clients on the go.',
+  title: 'WhatsApp for Service Businesses: Quotes and Jobs',
+  description: 'Collect quote requests, photos and job details on WhatsApp. Message templates and free links for plumbers, electricians, cleaners and more.',
   slug: '/whatsapp-for-service-businesses'
 };
 
@@ -42,7 +42,7 @@ export default function ServiceBusinessIndustryPage() {
     ],
     relatedTools: [
       { name: 'WhatsApp QR Code Generator', url: '/whatsapp-qr-code-generator' },
-      { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' }
+      { name: 'WhatsApp Link Generator', url: '/' }
     ],
     schema: {
       "@context": "https://schema.org",
@@ -54,7 +54,7 @@ export default function ServiceBusinessIndustryPage() {
 
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Service Quote Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link so customers can request a quote instantly.</div>
          <a href="/whatsapp-link-generator?text=Hi%2C%20I%20need%20a%20quote%20for..." className="btn-primary w-full text-center">Open Link Generator</a>

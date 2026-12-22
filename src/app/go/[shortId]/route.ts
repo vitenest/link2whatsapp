@@ -1,3 +1,4 @@
+import { CONTACT_URL } from '@/lib/site';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { UAParser } from 'ua-parser-js';
@@ -43,7 +44,8 @@ export async function GET(
   // 2. Validate Link (Must succeed, otherwise we don't know where to route)
   try {
     link = await prisma.link.findUnique({
-      where: { shortId }
+      where: { shortId },
+      include: { user: { select: { isActive: true } } }
     });
   } catch (error) {
     console.error('Database connection failed during lookup:', error);
@@ -74,7 +76,7 @@ export async function GET(
   }
 
   // Handle Disabled Link
-  if (!link.isActive) {
+  if (!link.isActive || !link.user.isActive) {
     return new NextResponse(`
       <!DOCTYPE html>
       <html>
@@ -88,10 +90,10 @@ export async function GET(
               <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             </div>
             <h1 style="color: #111827; margin-top: 0; margin-bottom: 12px; font-size: 24px;">Link Disabled</h1>
-            <p style="color: #4b5563; margin-bottom: 24px; line-height: 1.5;">This WhatsApp link has been turned off by its owner.</p>
+            <p style="color: #4b5563; margin-bottom: 24px; line-height: 1.5;">This WhatsApp link has been turned off.</p>
             <div style="border-top: 1px solid #E5E7EB; padding-top: 20px; margin-bottom: 20px;">
-              <p style="color: #6B7280; font-size: 14px; margin-bottom: 12px;">If you believe this link is being used for spam, phishing, or abuse, please report it.</p>
-              <a href="mailto:abuse@link2whatsapp.com?subject=Abuse%20Report%3A%20${shortId}" style="display: inline-block; background-color: #EF4444; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">Report Abuse</a>
+              <p style="color: #6B7280; font-size: 14px; margin-bottom: 12px;">If you believe this link is being used for spam, phishing, or abuse, please report it and mention the link ID: ${shortId}</p>
+              <a href="${CONTACT_URL}" style="display: inline-block; background-color: #EF4444; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">Report Abuse</a>
             </div>
             <a href="/" style="color: #128C7E; text-decoration: none; font-weight: 600; font-size: 14px;">Create a safe link on Link2WhatsApp</a>
           </div>

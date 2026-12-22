@@ -1,29 +1,35 @@
-import { AdUnit } from '@/components/ads/AdUnit';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { pageSchema } from '@/lib/schema';
+import { TOOLS } from '@/lib/site';
+import { AdPlace } from '@/components/ads/AdPlace';
 import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
-import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { overlap, PageHero } from '@/components/layout/PageHero';
 import { ToolGrid } from '@/components/seo/ToolGrid';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Free WhatsApp Tools: Links, QR Codes, Widgets & More | Link2WhatsApp',
-  description: 'Six free WhatsApp tools in one place: link generator, QR code generator, chat widget, button generator, message templates and click tracking.',
+  title: 'Free WhatsApp Tools: Links, QR Codes, Widgets & More',
+  description: 'Free WhatsApp tools in one place: link generator, QR codes, chat widget, website button, message templates, direct chat and click tracking.',
   slug: '/tools',
 });
 
 export default function ToolsPage() {
   return (
-    <div className="pb-20 pt-8">
-      <div className="mx-auto mb-10 max-w-5xl px-4">
-        <Breadcrumbs crumbs={[{ name: 'Tools', slug: '/tools' }]} />
-        <h1 className="mt-6 text-balance text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">Free WhatsApp tools</h1>
-        <p className="mt-4 max-w-2xl text-lg text-gray-700">
-          Everything here is free and unlimited. You only need an account to track clicks.
-        </p>
+    <div className="pb-20">
+      <JsonLd data={pageSchema({ type: 'CollectionPage', name: 'Free WhatsApp tools', slug: '/tools', items: TOOLS })} />
+      <PageHero
+        crumbs={[{ name: 'Tools', slug: '/tools' }]}
+        title="Free WhatsApp tools"
+        intro="Everything here is free and unlimited. You only need an account to track clicks."
+        roomBelow
+      >
+        <AdPlace name="above-tool" className="mt-8" />
+      </PageHero>
+      <div className={overlap}>
+        <ToolLayoutWithAds>
+          <ToolGrid />
+        </ToolLayoutWithAds>
       </div>
-      <AdUnit type="top" className="mb-10" />
-      <ToolLayoutWithAds>
-        <ToolGrid />
-      </ToolLayoutWithAds>
     </div>
   );
 }

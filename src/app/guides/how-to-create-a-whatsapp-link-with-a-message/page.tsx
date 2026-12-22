@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Create a WhatsApp Link With a Message | Guide',
-  description: 'Learn how to URL-encode text and create WhatsApp links that automatically pre-fill a message when customers click them.',
+  title: 'How to Make a WhatsApp Link With a Pre-Filled Message',
+  description: 'Add ready-typed text to a WhatsApp link. See the ?text= format, how to write spaces, line breaks and emoji, and copy working examples.',
   slug: '/guides/how-to-create-a-whatsapp-link-with-a-message',
   type: 'article',
 });

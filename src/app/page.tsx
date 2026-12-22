@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
-import { AdUnit } from '@/components/ads/AdUnit';
+import { AdPlace } from '@/components/ads/AdPlace';
+import { AdsBetween } from '@/components/ads/AdsBetween';
 import { LinkGenerator } from '@/components/home/LinkGenerator';
 import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
+import { overlap, PageHero } from '@/components/layout/PageHero';
 import { WhatsAppIcon } from '@/components/layout/Logo';
 import { FaqList } from '@/components/seo/FaqList';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -13,9 +15,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { INDUSTRIES } from '@/lib/site';
 
 const seo = {
-  title: 'Free WhatsApp Link Generator, QR Codes & Chat Widgets | Link2WhatsApp',
-  description:
-    'Create a WhatsApp link with a pre-filled message in seconds. Free and unlimited, no signup. Also make QR codes, chat widgets and buttons, and track clicks.',
+  title: 'WhatsApp Link Generator: Free wa.me Links With a Message',
+  description: 'Free WhatsApp link generator. Enter your number, add a pre-filled message and copy your wa.me link and QR code in seconds. Unlimited, no signup.',
   slug: '',
 };
 
@@ -48,6 +49,11 @@ const FAQ = [
       'Create a free account, turn on tracking when you generate a link, and share the short link you get. Your dashboard then shows clicks, devices and traffic sources.',
   },
   {
+    question: 'How do I add a WhatsApp link to my Instagram bio?',
+    answer:
+      'Copy your link, open Instagram, choose Edit profile, then Links, and add it as an external link. Visitors who tap it land in a chat with you.',
+  },
+  {
     question: 'How should I type my phone number?',
     answer:
       'Pick your country and type the rest of the number. Spaces, dashes and leading zeros are removed for you, because wa.me links accept digits only.',
@@ -60,56 +66,53 @@ const STEPS = [
   { title: 'Copy and share', text: 'Use the link or QR code anywhere you meet customers.' },
 ];
 
-const section = 'defer w-full px-4 py-16 sm:px-6 md:py-20 lg:px-8';
-const heading = 'text-3xl font-bold tracking-tight text-gray-900 text-balance md:text-4xl';
+const section = 'defer w-full px-4 py-16 sm:px-6 md:py-24 lg:px-8';
+const heading = 'text-3xl font-bold tracking-tight text-gray-900 text-balance md:text-5xl';
 
 export default function Home() {
   return (
     <div className="w-full">
       <JsonLd data={toolSchema({ name: 'WhatsApp Link Generator', description: seo.description, slug: '' })} />
 
-      <section className="bg-gradient-to-b from-brand-soft to-canvas pb-16 pt-10 md:pt-14">
-        <div className="mx-auto max-w-3xl px-4 text-center">
-          <h1 className="text-balance text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">
-            Free WhatsApp link generator
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-pretty text-lg text-gray-700">
-            Turn your number into a link that opens a WhatsApp chat, with your message already typed.
-          </p>
-        </div>
-        <AdUnit type="top" className="my-8" />
-        <div id="generator" className="mt-8">
+      <AdsBetween className="py-10">
+      <div>
+        <PageHero
+          title="Free WhatsApp link generator"
+          intro="Turn your number into a link that opens a WhatsApp chat, with your message already typed."
+          roomBelow
+        >
+          <AdPlace name="above-tool" className="mt-8" />
+        </PageHero>
+        <div id="generator" className={overlap}>
           <ToolLayoutWithAds>
-            <LinkGenerator resultAd={<AdUnit type="result" />} />
+            <LinkGenerator />
           </ToolLayoutWithAds>
         </div>
-      </section>
+      </div>
 
-      <section id="tools" className={`${section} bg-white`}>
+      <section id="tools" className={section}>
         <div className="mx-auto max-w-6xl">
           <h2 className={heading}>More free WhatsApp tools</h2>
           <p className="mb-10 mt-3 max-w-2xl text-lg text-gray-700">Links, QR codes, widgets and messages that work together.</p>
-          <ToolGrid />
+          <ToolGrid lead />
         </div>
       </section>
 
-      <AdUnit type="section" className="bg-white pb-12" />
-
-      <section className={section}>
+      <section className={`${section} bg-white`}>
         <div className="mx-auto max-w-6xl">
           <h2 className={heading}>How to create a WhatsApp link</h2>
           <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="flex gap-4">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-deep font-bold text-white">{i + 1}</span>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">{step.title}</h3>
+              <li key={step.title}>
+                <span className="text-6xl font-bold leading-none tracking-tight text-brand">{i + 1}</span>
+                <div className="mt-4">
+                  <h3 className="text-xl font-bold text-gray-900">{step.title}</h3>
                   <p className="mt-1 text-gray-700">{step.text}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <div className="mt-10 max-w-3xl rounded-2xl border border-brand/30 bg-brand-soft p-6 text-gray-800">
+          <div className="mt-12 max-w-3xl rounded-3xl rounded-tl-md bg-brand-mist p-6 text-lg text-brand-ink md:p-8">
             <p>
               A WhatsApp link looks like <code className="font-mono text-sm">https://wa.me/447911123456</code>. It is the country code plus
               the phone number, digits only. Anyone who opens it can message you without saving your number first.{' '}
@@ -119,10 +122,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="defer relative w-full overflow-hidden bg-brand-deep px-4 py-16 text-white sm:px-6 md:py-20 lg:px-8">
+      <section className="defer doodle w-full overflow-hidden bg-brand-deep px-4 py-16 text-white sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">See which links bring you chats</h2>
+            <h2 className="text-balance text-3xl font-bold tracking-tight md:text-5xl">See which links bring you chats</h2>
             <p className="mt-4 text-lg text-brand-mist">
               Turn on tracking and share a short link. Your free dashboard shows what happens next.
             </p>
@@ -133,17 +136,17 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <Link href="/register" className="btn-primary shadow-none hover:!bg-white hover:!text-brand-deep">Create a free account</Link>
+            <Link href="/register" className="btn-primary">Create a free account</Link>
           </div>
 
-          <figure className="rounded-2xl bg-white p-6 text-gray-900 shadow-2xl">
+          <figure className="rounded-3xl bg-white p-6 text-gray-900 md:p-8">
             <figcaption className="mb-5 flex items-center justify-between">
               <span className="font-bold">Link analytics</span>
               <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">Sample data</span>
             </figcaption>
             <div className="grid grid-cols-2 gap-4">
               {[['Clicks', '1,248'], ['QR scans', '412']].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-gray-200 bg-canvas p-4">
+                <div key={label} className="rounded-2xl bg-canvas p-5">
                   <div className="text-sm text-gray-600">{label}</div>
                   <div className="text-3xl font-bold tabular-nums">{value}</div>
                 </div>
@@ -161,12 +164,10 @@ export default function Home() {
         </div>
       </section>
 
-      <AdUnit type="section" className="py-12" />
-
       <section className={`${section} bg-white`}>
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-2">
           <div>
-            <h2 className={heading}>WhatsApp for your business</h2>
+            <h2 className="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">WhatsApp for your business</h2>
             <ul className="mt-8 divide-y divide-gray-200 border-y border-gray-200">
               {INDUSTRIES.map((industry) => (
                 <li key={industry.slug}>
@@ -179,7 +180,7 @@ export default function Home() {
             </ul>
           </div>
           <div>
-            <h2 className={heading}>Guides</h2>
+            <h2 className="text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">Guides</h2>
             <ul className="mt-8 divide-y divide-gray-200 border-y border-gray-200">
               {GUIDES.slice(0, 6).map((guide) => (
                 <li key={guide.slug}>
@@ -194,8 +195,6 @@ export default function Home() {
         </div>
       </section>
 
-      <AdUnit type="section" className="bg-white pb-12" />
-
       <section className={section}>
         <div className="mx-auto max-w-3xl">
           <h2 className={`${heading} mb-8`}>Frequently asked questions</h2>
@@ -205,6 +204,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </AdsBetween>
     </div>
   );
 }

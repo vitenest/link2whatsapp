@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Local Businesses | Customer Support & Sales',
-  description: 'Discover how local retail shops, salons, and clinics use WhatsApp links to handle customer inquiries, take bookings, and build local loyalty.',
+  title: 'WhatsApp for Small Business: Bookings and Questions',
+  description: 'How salons, clinics and shops use WhatsApp for bookings and customer questions. Free links, QR code ideas and copy-ready messages.',
   slug: '/whatsapp-for-local-businesses'
 };
 
@@ -42,7 +42,7 @@ export default function LocalBusinessIndustryPage() {
     ],
     relatedTools: [
       { name: 'WhatsApp Button Generator', url: '/whatsapp-button-generator' },
-      { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' }
+      { name: 'WhatsApp Link Generator', url: '/' }
     ],
     schema: {
       "@context": "https://schema.org",
@@ -54,7 +54,7 @@ export default function LocalBusinessIndustryPage() {
 
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Local Business Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link for your Google My Business profile or website.</div>
          <a href="/whatsapp-link-generator" className="btn-primary w-full text-center">Open Link Generator</a>

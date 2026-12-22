@@ -8,8 +8,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Create WhatsApp links, QR codes, chat widgets and buttons.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F7FAF8',
+    background_color: '#fcf5eb',
     theme_color: '#075E54',
-    icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }],
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
   };
 }

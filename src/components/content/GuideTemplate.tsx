@@ -21,23 +21,23 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
   return (
     <div className="flex flex-col items-center overflow-x-hidden bg-white pb-24">
       {/* Hero Section */}
-      <section className="w-full bg-[#075E54] pt-24 pb-20 px-4 text-center">
+      <section className="w-full bg-brand-deep pt-24 pb-20 px-4 text-center">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-6">
             {data.title}
           </h1>
-          <p className="text-xl text-[#DCF8C6] leading-relaxed max-w-2xl mx-auto mb-10">
+          <p className="text-xl text-brand-mist leading-relaxed max-w-2xl mx-auto mb-10">
             {data.description}
           </p>
           <div className="bg-white/10 p-6 md:p-8 rounded-2xl border border-white/20 text-left backdrop-blur-sm max-w-3xl mx-auto shadow-xl">
-            <h2 className="text-sm font-bold tracking-widest text-[#25D366] uppercase mb-4">The Short Answer</h2>
+            <h2 className="text-sm font-bold tracking-widest text-brand uppercase mb-4">The Short Answer</h2>
             <div className="text-white text-lg md:text-xl font-medium leading-relaxed">
               {data.directAnswer}
             </div>
             <div className="mt-8">
               <Link 
                 href={data.toolLink} 
-                className="inline-flex items-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-lg font-bold text-lg hover:bg-white hover:text-[#075E54] transition-colors"
+                className="inline-flex items-center gap-2 bg-brand text-brand-ink px-6 py-3 rounded-full font-bold text-lg hover:bg-white hover:text-brand-deep transition-colors"
               >
                 Use the {data.toolName} Now <ArrowRight size={20} />
               </Link>
@@ -57,7 +57,7 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
               {data.steps.map((step, i) => (
                 <div key={i} className="flex">
                   <div className="mr-6 flex flex-col items-center">
-                    <div className="w-10 h-10 rounded-full bg-[#E8F8F0] text-[#128C7E] flex items-center justify-center font-bold text-lg border-2 border-[#128C7E]">
+                    <div className="w-10 h-10 rounded-full bg-brand-soft text-brand-dark flex items-center justify-center font-bold text-lg border-2 border-brand-dark">
                       {i + 1}
                     </div>
                     {i !== data.steps.length - 1 && <div className="w-0.5 h-full bg-gray-200 mt-4"></div>}
@@ -78,7 +78,7 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
               {data.examples.map((ex, i) => (
                 <div key={i} className="bg-gray-50 border border-gray-200 p-6 rounded-xl">
                   <h4 className="font-bold text-gray-900 mb-2">{ex.title}</h4>
-                  <code className="text-[#075E54] bg-[#E8F8F0] px-2 py-1 rounded block w-full overflow-x-auto whitespace-pre-wrap text-sm">
+                  <code className="text-brand-deep bg-brand-soft px-2 py-1 rounded block w-full overflow-x-auto whitespace-pre-wrap text-sm">
                     {ex.content}
                   </code>
                 </div>
@@ -104,12 +104,12 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
         <div className="space-y-10">
           
           {/* How it Works */}
-          <div className="bg-[#F7FAF8] p-6 rounded-2xl border border-[#E5E7EB]">
+          <div className="bg-canvas p-6 rounded-2xl border border-[#E5E7EB]">
             <h3 className="text-xl font-bold text-gray-900 mb-4">How it Works</h3>
             <ul className="space-y-3">
               {data.howItWorks.map((item, i) => (
                 <li key={i} className="flex items-start">
-                  <CheckCircle2 className="w-5 h-5 text-[#25D366] mr-3 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-brand mr-3 flex-shrink-0 mt-0.5" />
                   <span className="text-gray-600 text-sm leading-relaxed">{item}</span>
                 </li>
               ))}
@@ -122,7 +122,7 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
             <ul className="space-y-3">
               {data.useCases.map((item, i) => (
                 <li key={i} className="flex items-start">
-                  <div className="w-2 h-2 rounded-full bg-[#128C7E] mt-2 mr-3 flex-shrink-0"></div>
+                  <div className="w-2 h-2 rounded-full bg-brand-dark mt-2 mr-3 flex-shrink-0"></div>
                   <span className="text-gray-600 text-sm">{item}</span>
                 </li>
               ))}
@@ -146,9 +146,9 @@ export function GuideTemplate({ data }: { data: GuidePageProps }) {
             <h3 className="text-xl font-bold text-gray-900 mb-4">Related Tools</h3>
             <div className="flex flex-col gap-3">
               {data.relatedTools.map((tool, i) => (
-                <Link key={i} href={tool.url} className="text-[#128C7E] hover:underline font-medium flex items-center justify-between group">
+                <Link key={i} href={tool.url} className="text-brand-dark hover:underline font-medium flex items-center justify-between group">
                   {tool.name}
-                  <ArrowRight size={16} className="text-transparent group-hover:text-[#128C7E] transition-colors" />
+                  <ArrowRight size={16} className="text-transparent group-hover:text-brand-dark transition-colors" />
                 </Link>
               ))}
             </div>

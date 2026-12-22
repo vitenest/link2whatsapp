@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Real Estate | Lead Generation & Property Viewings',
-  description: 'Learn how real estate agents use WhatsApp links and QR codes to generate property leads, schedule viewings, and close deals faster.',
+  title: 'WhatsApp for Real Estate Agents: Leads and Viewings',
+  description: 'Turn yard signs, listings and ads into WhatsApp chats. Message templates, QR code ideas and free links for real estate agents.',
   slug: '/whatsapp-for-real-estate'
 };
 
@@ -54,7 +54,7 @@ export default function RealEstateIndustryPage() {
 
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Property Lead Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link with a pre-filled property address template.</div>
          <a href="/whatsapp-link-generator?text=Hi%2C%20I%20am%20interested%20in%20your%20property%20listing%20at..." className="btn-primary w-full text-center">Open Link Generator</a>

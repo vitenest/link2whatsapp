@@ -2,11 +2,10 @@ import { Metadata } from 'next';
 import { getSeoMetadata, getPageContent } from '@/lib/seo';
 import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
 import { LinkGenerator } from '@/components/home/LinkGenerator';
-import { AdUnit } from '@/components/ads/AdUnit';
 
 const defaultProps = {
-  title: 'WhatsApp Link Generator | Create Click-to-Chat Links Free',
-  description: 'Create a direct WhatsApp chat link with a phone number and optional pre-filled message. Generate wa.me links instantly to improve business communication and customer support.',
+  title: 'wa.me Link Generator: Create a Click to Chat Link',
+  description: 'Create a wa.me click to chat link with your number and message already filled in. See the exact format, examples and fixes for links that don\'t work.',
   slug: '/whatsapp-link-generator'
 };
 
@@ -16,25 +15,33 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WhatsAppLinkGeneratorPage() {
   const content = await getPageContent(defaultProps.slug, {
-    h1: 'WhatsApp Link Generator',
-    intro: 'Create a direct WhatsApp link (wa.me) with a phone number and optional pre-filled message.',
-    directAnswer: 'A WhatsApp link (wa.me link) is a URL that opens a WhatsApp chat directly with a specific phone number. This click-to-chat feature lets customers contact you instantly without saving your number. It is widely used in business communication to increase conversion rates across websites, social media, and campaign tracking.',
+    h1: 'wa.me link generator',
+    intro: 'Turn a phone number into a click to chat link, with the message already typed.',
+    directAnswer: 'A wa.me link is WhatsApp\'s official click to chat address. It is https://wa.me/ followed by the full phone number in digits, with no plus sign, spaces or leading zero. Adding ?text= and a message fills in the text for the sender. Anyone who opens it starts a chat with you without saving your number.',
     faq: [
       {
-        question: "What is a WhatsApp link?",
-        answer: "A WhatsApp link (wa.me) allows someone to start a chat with you instantly without needing to save your phone number. It is an official click-to-chat feature provided by WhatsApp."
+        question: "What is wa.me?",
+        answer: "wa.me is WhatsApp's own short domain for click to chat links. Opening a wa.me address takes you to a chat with the number in it."
       },
       {
-        question: "Are WhatsApp links free to use?",
-        answer: "Yes, generating and using standard WhatsApp links is completely free for personal and business communication."
+        question: "What is the difference between wa.me and api.whatsapp.com?",
+        answer: "Both open the same chat. https://wa.me/447911123456 is the short form of https://api.whatsapp.com/send?phone=447911123456. The short form is easier to share and print."
       },
       {
-        question: "Can I use this for a WhatsApp Business account?",
-        answer: "Yes, these links work perfectly with both standard WhatsApp and WhatsApp Business accounts."
+        question: "Why is my WhatsApp link not working?",
+        answer: "Usually the number is written wrongly. Use the country code, then the number without its leading zero, with digits only. Also check that the number has an active WhatsApp account."
       },
       {
-        question: "How do I track my WhatsApp campaigns?",
-        answer: "By creating an account on our platform, you can convert standard links into trackable short links. This provides analytics on clicks, helping with campaign tracking and performance measurement."
+        question: "Can I make a link to a WhatsApp group?",
+        answer: "Not with a phone number. Group links are made inside WhatsApp: open the group info and choose Invite via link. They start with chat.whatsapp.com."
+      },
+      {
+        question: "Can I put a WhatsApp link in my Instagram bio?",
+        answer: "Yes. Copy your link, open Instagram, choose Edit profile, then Links, and add it as an external link. It also works in TikTok, Facebook, X and LinkedIn profiles where links are allowed."
+      },
+      {
+        question: "Does a wa.me link work with WhatsApp Business?",
+        answer: "Yes. The format is the same for WhatsApp and WhatsApp Business numbers."
       }
     ]
   });
@@ -48,9 +55,12 @@ export default async function WhatsAppLinkGeneratorPage() {
   ];
 
   const examples = [
-    { term: "Standard Chat Link", definition: "https://wa.me/1234567890" },
-    { term: "Link with Pre-filled Message", definition: "https://wa.me/1234567890?text=Hello%20I%20need%20support" },
-    { term: "Trackable Campaign Link", definition: "https://link2whatsapp.com/go/xyz789" }
+    { term: "Chat link", definition: "https://wa.me/447911123456" },
+    { term: "With a message", definition: "https://wa.me/447911123456?text=Hello%20I%20need%20support" },
+    { term: "Message with two lines", definition: "https://wa.me/447911123456?text=Name%3A%0AOrder%20number%3A" },
+    { term: "Message only, sender picks the contact", definition: "https://wa.me/?text=Look%20at%20this" },
+    { term: "Long form", definition: "https://api.whatsapp.com/send?phone=447911123456" },
+    { term: "Tracked short link", definition: "https://link2whatsapp.com/go/xyz789" }
   ];
 
   const useCases = [
@@ -74,17 +84,17 @@ export default async function WhatsAppLinkGeneratorPage() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen">
       <SeoPageStructure 
         content={content} 
-        howItWorks="Our tool takes your phone number and optional message, then constructs the official wa.me URL format required by WhatsApp's API. It automatically formats the number by removing invalid characters and URL-encodes your pre-filled message, ensuring the link works seamlessly across all devices and platforms for effective business communication."
+        howItWorks="The generator joins your country code and number, removes anything that is not a digit, and drops the leading zero that wa.me does not accept. Your message is then encoded, so spaces, line breaks and emoji arrive exactly as you typed them. The result is a normal WhatsApp link that does not depend on this website."
         stepByStep={stepByStep}
         examples={examples}
         useCases={useCases}
         importantNotes={importantNotes}
         relatedTools={relatedTools}
       >
-        <LinkGenerator resultAd={<AdUnit type="result" />} />
+        <LinkGenerator />
       </SeoPageStructure>
     </div>
   );

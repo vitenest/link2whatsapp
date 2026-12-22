@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Create a WhatsApp Link | Step-by-Step Guide',
-  description: 'Learn the official wa.me format and how to manually construct click-to-chat links for any phone number to improve customer communication.',
+  title: 'How to Create a WhatsApp Link for Your Number (3 Steps)',
+  description: 'Create a WhatsApp link for your phone number: the wa.me format, examples for different countries, and the mistakes that stop a link from opening.',
   slug: '/guides/how-to-create-a-whatsapp-link',
   type: 'article',
 });
@@ -17,7 +17,7 @@ export default function GuidePage() {
       publishDate="2026-09-29"
       relatedTool={{
         name: "WhatsApp Link Generator",
-        url: "/whatsapp-link-generator",
+        url: "/",
         description: "Skip the manual formatting. Use our free tool to generate your link instantly."
       }}
     >
@@ -80,7 +80,7 @@ export default function GuidePage() {
 
       <h2>The Easier Way: Using a Generator</h2>
       <p>
-        While constructing the link manually is easy enough for just a phone number, it becomes prone to errors when you try to add spaces or pre-filled messages. This is why most businesses prefer using a <a href="/whatsapp-link-generator">WhatsApp Link Generator</a>.
+        While constructing the link manually is easy enough for just a phone number, it becomes prone to errors when you try to add spaces or pre-filled messages. This is why most businesses prefer using a <a href="/">WhatsApp Link Generator</a>.
       </p>
     </GuidePageStructure>
   );

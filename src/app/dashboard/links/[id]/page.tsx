@@ -91,10 +91,10 @@ export default async function LinkDetailsPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-xl border border-[#DCF8C6] shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-white p-6 rounded-xl border border-brand-mist shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
           <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Your Tracking Link</h3>
-          <div className="text-xl font-bold text-[#075E54]">l2wa.com/go/{link.shortId}</div>
+          <div className="text-xl font-bold text-brand-deep">l2wa.com/go/{link.shortId}</div>
         </div>
       </div>
 

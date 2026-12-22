@@ -1,5 +1,5 @@
 import { GUIDES } from '@/lib/guides';
-import { INDUSTRIES, SITE_NAME, SITE_URL, TOOLS } from '@/lib/site';
+import { CONTACT_URL, INDUSTRIES, SITE_NAME, SITE_URL, TOOLS } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
@@ -37,7 +37,7 @@ ${list(INDUSTRIES)}
 
 - [FAQ](${SITE_URL}/faq)
 - [About](${SITE_URL}/about)
-- [Contact](${SITE_URL}/contact)
+- [Contact](${CONTACT_URL})
 `;
 
   return new Response(content, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

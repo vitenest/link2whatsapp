@@ -1,12 +1,14 @@
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { AdUnit } from '@/components/ads/AdUnit';
-import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { CONTACT_URL } from '@/lib/site';
+import { AdPlace } from '@/components/ads/AdPlace';
+import { ContentWithRails } from '@/components/layout/ToolLayoutWithAds';
+import { PageHero } from '@/components/layout/PageHero';
 import { FaqList } from '@/components/seo/FaqList';
 
 export const metadata = pageMetadata({
-  title: 'Frequently Asked Questions (FAQ) | Link2WhatsApp',
-  description: 'Answers to the most common questions about using WhatsApp links, QR codes, and tracking features.',
+  title: 'WhatsApp Links and QR Codes FAQ | Link2WhatsApp',
+  description: 'Short answers about WhatsApp links, QR codes, chat widgets, pricing and click tracking, including why a link may not open a chat.',
   slug: '/faq',
 });
 
@@ -30,7 +32,7 @@ export default function FAQPage() {
     },
     {
       question: "How does link tracking work?",
-      answer: "When you use our Campaign Tracker, we give you a short link. When a customer clicks it, they briefly pass through our server where we log their geographic location, device type, and the time, before instantly redirecting them to WhatsApp."
+      answer: "When you use our Campaign Tracker, we give you a short link. When a customer clicks it, they briefly pass through our server where we log the time, device type, source and, where available, the country, before instantly redirecting them to WhatsApp."
     },
     {
       question: "What happens if I make a typo in my phone number?",
@@ -43,23 +45,24 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-8 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto mb-6 max-w-3xl">
-        <Breadcrumbs crumbs={[{ name: 'FAQ', slug: '/faq' }]} />
-      </div>
-      <AdUnit type="top" className="mb-8" />
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-8 md:p-12">
-        <h1 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">Frequently Asked Questions</h1>
-        
+    <div className="min-h-screen bg-canvas pb-16">
+      <PageHero crumbs={[{ name: 'FAQ', slug: '/faq' }]} title="Frequently asked questions" intro="Short answers about links, QR codes and tracking." />
+      <AdPlace name="above-tool" className="px-4 pt-10" />
+      <div className="px-4 pt-10">
+      <ContentWithRails>
+      <div className="mx-auto max-w-3xl">
         <FaqList items={faqs} />
+        <AdPlace name="section-1" className="pt-10" />
 
-        <div className="mt-12 p-6 bg-[#F7FAF8] rounded-xl text-center border border-gray-200">
+        <div className="mt-12 rounded-3xl bg-brand-mist p-8 text-center">
           <h3 className="text-lg font-bold text-gray-900 mb-2">Still have questions?</h3>
           <p className="text-gray-600 mb-4">We're here to help. Reach out to our support team.</p>
-          <Link href="/contact" className="inline-block bg-white text-[#128C7E] font-bold py-2 px-6 rounded-lg border border-[#128C7E] hover:bg-[#E8F8F0] transition-colors">
+          <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="inline-block bg-white text-brand-dark font-bold py-2.5 px-6 rounded-full border border-brand-dark hover:bg-brand-soft transition-colors">
             Contact Us
-          </Link>
+          </a>
         </div>
+      </div>
+      </ContentWithRails>
       </div>
     </div>
   );

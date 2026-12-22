@@ -1,46 +1,37 @@
 /**
- * AD CONFIGURATION - this file replaces the old admin panel.
+ * Ads are managed at vitenest.com, not in this project. ViteNest finds the
+ * places below by name: open the website there, press "Find ad places" and
+ * visit a tool, a guide and an industry page so that all of them are listed.
  *
- * Paste the code from your ad network between the backticks, commit and deploy.
- * - desktop: shown on screens 768px and wider
- * - mobile:  shown on smaller screens
- * An empty value falls back to whatever was saved in the database by the old
- * admin panel, so existing ads keep working. Set `enabled: false` to switch a
- * position off completely.
+ * ViteNest accepts at most 20 custom places per website and all 20 are used, so
+ * do not add names. The same place can appear many times on a page, and every
+ * spot gets its own ad. ViteNest also adds its own
+ * standard places (top, in the text, sidebar, above the footer, bottom bar...).
  */
-export type AdSlotName =
-  | 'top'
-  | 'left'
-  | 'right'
-  | 'result'
-  | 'section'
-  | 'bottom'
-  | 'anchor';
+export const VITENEST_SCRIPT = 'https://vitenest.com/embed.js';
+export const VITENEST_SITE_KEY = 'vn_344ad8a9718504bb13812061';
 
-export interface AdConfig {
-  enabled: boolean;
-  desktop: string;
-  mobile: string;
-}
+export const AD_PLACES = {
+  'above-tool': { where: 'Above the tool, or at the top of a list or guide', size: '728×90 · mobile 320×100' },
+  'tool-left': { where: 'Left of the tool, on wide screens', size: '160×600' },
+  'tool-right': { where: 'Right of the tool, on wide screens', size: '160×600' },
+  'before-result': { where: 'Between the form and the result of every tool. Loads first, then visitors scroll slowly past it', size: '728×90 · mobile 300×250' },
+  'before-result-2': { where: 'Second ad before the result, under the first one', size: '728×90 · mobile 300×250' },
+  'after-result': { where: 'Directly under the result', size: '728×90 · mobile 300×250' },
+  'below-tool': { where: 'Directly under the tool', size: '728×90 · mobile 300×250' },
+  'in-content': { where: 'Inside long content: FAQs, template and country lists, and after the short answer. Repeats', size: '728×90 · mobile 300×250' },
+  'section-1': { where: 'Between content sections 1 and 2, and again after section 7', size: '728×90 · mobile 300×250' },
+  'section-2': { where: 'Between content sections 2 and 3', size: '728×90 · mobile 300×250' },
+  'section-3': { where: 'Between content sections 3 and 4', size: '728×90 · mobile 300×250' },
+  'section-4': { where: 'Between content sections 4 and 5', size: '728×90 · mobile 300×250' },
+  'section-5': { where: 'Between content sections 5 and 6', size: '728×90 · mobile 300×250' },
+  'section-6': { where: 'Between content sections 6 and 7', size: '728×90 · mobile 300×250' },
+  'content-left': { where: 'Left of the page text, on wide screens. Repeats down the page', size: '160×600' },
+  'content-right': { where: 'Right of the page text, on wide screens. Repeats down the page', size: '160×600' },
+  'article-1': { where: 'In a guide, before the 2nd heading. Repeats every 3 headings', size: '300×250' },
+  'article-2': { where: 'In a guide, before the 3rd heading. Repeats every 3 headings', size: '300×250' },
+  'article-3': { where: 'In a guide, before the 4th heading. Repeats every 3 headings', size: '300×250' },
+  'article-side': { where: 'In the side column of a guide', size: '300×250' },
+} as const;
 
-export const adConfig: Record<AdSlotName, AdConfig> = {
-  // 728x90 desktop, 300x250 mobile. Above the tool.
-  top: { enabled: true, desktop: ``, mobile: `` },
-
-  // 160x600, desktop screens 1280px and wider. Beside the tool.
-  left: { enabled: true, desktop: ``, mobile: `` },
-  right: { enabled: true, desktop: ``, mobile: `` },
-
-  // 728x90 / 300x250. Between the form and the generated link: visitors scroll
-  // past it on the way to their result. Falls back to the "section" ad.
-  result: { enabled: true, desktop: ``, mobile: `` },
-
-  // 728x90 / 300x250. Repeated between content sections.
-  section: { enabled: true, desktop: ``, mobile: `` },
-
-  // 728x90 / 300x250. Under the tool.
-  bottom: { enabled: true, desktop: ``, mobile: `` },
-
-  // 728x90 / 320x50. Sticks to the bottom of the screen, with a close button.
-  anchor: { enabled: true, desktop: ``, mobile: `` },
-};
+export type AdPlaceName = keyof typeof AD_PLACES;

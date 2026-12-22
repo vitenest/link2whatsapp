@@ -10,7 +10,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
     <div className="lg:hidden">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#25D366] rounded-md"
+        className="p-2 text-white focus:outline-none focus:ring-2 focus:ring-brand rounded-md"
         aria-label="Toggle mobile menu"
         aria-expanded={isOpen}
       >
@@ -33,7 +33,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
           <hr className="border-gray-200" />
           {isLoggedIn ? (
             <div className="flex flex-col space-y-2">
-              <Link href="/dashboard" onClick={() => setIsOpen(false)} className="text-center bg-[#E8F8F0] text-[#075E54] font-medium py-2 rounded hover:bg-[#DCF8C6] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
+              <Link href="/dashboard" onClick={() => setIsOpen(false)} className="text-center bg-brand-soft text-brand-deep font-medium py-3 rounded-full hover:bg-brand-mist transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-brand">
                 Dashboard
               </Link>
               <button 
@@ -41,13 +41,13 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
                   import('next-auth/react').then((mod) => mod.signOut());
                   setIsOpen(false);
                 }}
-                className="text-center border border-gray-300 text-gray-700 font-medium py-2 rounded transition-colors hover:bg-gray-50"
+                className="text-center border border-gray-300 text-gray-700 font-medium py-3 rounded-full transition-colors hover:bg-gray-50"
               >
                 Logout
               </button>
             </div>
           ) : (
-            <Link href="/login" onClick={() => setIsOpen(false)} className="text-center bg-brand text-brand-ink font-bold py-2 rounded hover:bg-brand-deep hover:text-white transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366]">
+            <Link href="/login" onClick={() => setIsOpen(false)} className="text-center bg-brand text-brand-ink font-bold py-3 rounded-full hover:bg-brand-hover transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-brand">
               Login
             </Link>
           )}

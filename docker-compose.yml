@@ -7,8 +7,17 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
+    # The website, client dashboard and admin panel all run in this one container.
+    # Its secrets come from a .env file next to this one (see .env.example).
     environment:
       - DATABASE_URL=postgresql://postgres:password@postgres:5432/link2whatsapp
+      - NEXTAUTH_URL=${NEXTAUTH_URL:-https://link2whatsapp.com}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - CRON_SECRET=${CRON_SECRET:-}
+      - GOOGLE_SITE_VERIFICATION=${GOOGLE_SITE_VERIFICATION:-}
+      - BING_SITE_VERIFICATION=${BING_SITE_VERIFICATION:-}
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,14 +1,15 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
-import { AdUnit } from '@/components/ads/AdUnit';
+import { AdPlace } from '@/components/ads/AdPlace';
 import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
-import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { PageHero } from '@/components/layout/PageHero';
 import { FaqList } from '@/components/seo/FaqList';
 import { COUNTRIES, type Country } from '@/lib/countries';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'WhatsApp Country Codes: wa.me Number Format by Country | Link2WhatsApp',
-  description: 'Find the dial code for any country and see exactly how to write a phone number in a WhatsApp wa.me link, without the plus sign or leading zeros.',
+  title: 'WhatsApp Country Codes List: Number Format by Country',
+  description: 'Find any WhatsApp country code and see how to write the number in a wa.me link. Full list from +1 to +998, without the plus sign or leading zeros.',
   slug: '/whatsapp-country-codes',
 });
 
@@ -34,21 +35,36 @@ export default function CountryCodesPage() {
     groups.set(letter, [...(groups.get(letter) ?? []), country]);
   }
 
-  return (
-    <div className="pb-20 pt-8">
-      <div className="mx-auto mb-8 max-w-4xl px-4">
-        <Breadcrumbs crumbs={[{ name: 'Tools', slug: '/tools' }, { name: 'Country codes', slug: '/whatsapp-country-codes' }]} />
-        <h1 className="mt-6 text-balance text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">WhatsApp country codes</h1>
-        <p className="mt-4 text-lg text-gray-700">
-          To write a number in a WhatsApp link, put the country code first, then the number without its leading zero. Use digits only: no
-          plus sign, spaces or dashes.
-        </p>
-        <p className="mt-4 text-gray-700">
-          Rather not format it yourself? The <Link href="/whatsapp-link-generator" className="font-semibold text-brand-deep underline">WhatsApp link generator</Link> does it for you.
-        </p>
-      </div>
+  // An ad place after about every 40 countries, always between two letters.
+  const adBefore = new Set<string>();
+  let sinceAd = 0;
+  for (const [letter, countries] of groups) {
+    if (sinceAd >= 40) {
+      adBefore.add(letter);
+      sinceAd = 0;
+    }
+    sinceAd += countries.length;
+  }
 
-      <AdUnit type="top" className="mb-8" />
+  return (
+    <div className="pb-20">
+      <PageHero
+        crumbs={[{ name: 'Tools', slug: '/tools' }, { name: 'Country codes', slug: '/whatsapp-country-codes' }]}
+        title="WhatsApp country codes"
+        intro={
+          <>
+            <p>
+              To write a number in a WhatsApp link, put the country code first, then the number without its leading zero. Use digits only: no
+              plus sign, spaces or dashes.
+            </p>
+            <p className="mt-4 text-lg">
+              Rather not format it yourself? The <Link href="/whatsapp-link-generator" className="font-semibold text-white underline">WhatsApp link generator</Link> does it for you.
+            </p>
+          </>
+        }
+      />
+      <AdPlace name="above-tool" className="px-4 pt-10" />
+      <div className="h-10" />
 
       <ToolLayoutWithAds>
         <nav aria-label="Jump to letter" className="mb-6 flex flex-wrap gap-1.5">
@@ -68,7 +84,11 @@ export default function CountryCodesPage() {
               </tr>
             </thead>
             {[...groups].map(([letter, countries]) => (
-              <tbody key={letter} id={letter} className="divide-y divide-gray-100 border-b border-gray-200 last:border-0">
+              <Fragment key={letter}>
+              {adBefore.has(letter) && (
+                <tbody><tr><td colSpan={3} className="p-0"><AdPlace name="in-content" className="py-6" /></td></tr></tbody>
+              )}
+              <tbody id={letter} className="divide-y divide-gray-100 border-b border-gray-200 last:border-0">
                 {countries.map((c) => (
                   <tr key={c.iso}>
                     <th scope="row" className="px-4 py-3 font-medium text-gray-900 sm:px-6">{c.name}</th>
@@ -77,10 +97,13 @@ export default function CountryCodesPage() {
                   </tr>
                 ))}
               </tbody>
+              </Fragment>
             ))}
           </table>
         </div>
       </ToolLayoutWithAds>
+
+      <AdPlace name="section-1" className="mt-12 px-4" />
 
       <section className="mx-auto mt-16 max-w-3xl px-4">
         <h2 className="mb-6 text-3xl font-bold tracking-tight text-gray-900">Common questions</h2>

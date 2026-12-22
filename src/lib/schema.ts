@@ -20,6 +20,7 @@ export const siteSchema: JsonLdObject = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       name: SITE_NAME,
+      alternateName: ['Link 2 WhatsApp', 'link2whatsapp.com'],
       url: SITE_URL,
       inLanguage: 'en',
       publisher: { '@id': ORG_ID },
@@ -42,6 +43,34 @@ export function toolSchema(tool: { name: string; description: string; slug: stri
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     publisher: { '@id': ORG_ID },
+  };
+}
+
+/** A page about the site or a list of its pages (tools, guides). */
+export function pageSchema(page: {
+  type: 'CollectionPage' | 'AboutPage';
+  name: string;
+  slug: string;
+  items?: { name: string; slug: string }[];
+}): JsonLdObject {
+  return {
+    '@context': 'https://schema.org',
+    '@type': page.type,
+    name: page.name,
+    url: `${SITE_URL}${page.slug}`,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': ORG_ID },
+    ...(page.items && {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: page.items.map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+          url: `${SITE_URL}${item.slug}`,
+        })),
+      },
+    }),
   };
 }
 
@@ -75,6 +104,7 @@ export function articleSchema(article: {
   description: string;
   slug: string;
   publishDate?: string;
+  updated?: string;
 }): JsonLdObject {
   return {
     '@context': 'https://schema.org',
@@ -86,5 +116,8 @@ export function articleSchema(article: {
     author: { '@id': ORG_ID, '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     publisher: { '@id': ORG_ID },
     ...(article.publishDate && { datePublished: article.publishDate }),
+    ...(article.updated && { dateModified: article.updated }),
+    inLanguage: 'en',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
   };
 }

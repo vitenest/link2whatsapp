@@ -2,51 +2,54 @@ export const GUIDES = [
   {
     title: 'How to Create a WhatsApp Link',
     slug: 'how-to-create-a-whatsapp-link',
-    description: 'Learn the official wa.me format and how to manually construct click-to-chat links for any phone number.',
+    description: 'The wa.me format, examples and the mistakes that stop a link from opening.',
   },
   {
     title: 'How to Create a WhatsApp Link With a Message',
     slug: 'how-to-create-a-whatsapp-link-with-a-message',
-    description: 'A step-by-step tutorial on URL encoding text so your customers can send pre-filled messages instantly.',
+    description: 'Add ready-typed text, line breaks and emoji to your link.',
   },
   {
     title: 'How to Create a WhatsApp QR Code',
     slug: 'how-to-create-a-whatsapp-qr-code',
-    description: 'Bridge the offline-to-online gap by generating high-resolution, scannable QR codes for your business.',
+    description: 'Size, color, logo and testing tips for cards, menus and shop windows.',
   },
   {
     title: 'How to Add WhatsApp to a Website',
     slug: 'how-to-add-whatsapp-to-a-website',
-    description: 'The definitive guide to embedding WhatsApp on your CMS (WordPress, Shopify, Wix) using links and buttons.',
+    description: 'Link, button or widget: steps for HTML, WordPress, Shopify and Wix.',
   },
   {
     title: 'How to Add a WhatsApp Chat Button',
     slug: 'how-to-add-a-whatsapp-chat-button',
-    description: 'Design and embed responsive HTML/CSS WhatsApp buttons seamlessly into your website layout.',
+    description: 'Copy the HTML for an inline or floating button and paste it in.',
   },
   {
     title: 'How to Add WhatsApp Live Chat to a Website',
     slug: 'how-to-add-whatsapp-live-chat-to-a-website',
-    description: 'Install floating chat widgets to give website visitors a faster way to reach you.',
+    description: 'Add a floating chat widget with a greeting, and plan for hours you are away.',
   },
   {
     title: 'How to Track WhatsApp Link Clicks',
     slug: 'how-to-track-whatsapp-link-clicks',
-    description: 'Move beyond standard links. Learn how to track clicks, devices, and geographic data for your campaigns.',
+    description: 'Count clicks by day, device and source with a short link.',
   },
   {
     title: 'How to Track WhatsApp QR Scans',
     slug: 'how-to-track-whatsapp-qr-scans',
-    description: 'Set up dynamic tracking URLs behind your QR codes to measure the ROI of your print marketing materials.',
+    description: 'Count scans from flyers, cards and posters, and compare places.',
   },
   {
     title: 'How to Create WhatsApp Links for Business',
     slug: 'how-to-create-whatsapp-links-for-business',
-    description: 'Best practices for using click-to-chat links with the WhatsApp Business app and automated replies.',
+    description: 'Set up the greeting, away message and catalog behind your link.',
   },
   {
     title: 'How to Use WhatsApp Links for Marketing',
     slug: 'how-to-use-whatsapp-links-for-marketing',
-    description: 'Advanced strategies for Facebook Ads, Instagram bios, and influencer tracking using WhatsApp links.',
+    description: 'Ideas for ads, social bios, email and packaging.',
   }
 ];
+
+/** Shown on every guide and used in its schema. Change it when the guides are revised. */
+export const GUIDES_UPDATED = '2026-12-22';

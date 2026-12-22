@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const SITE_CSP = [
+const PRIVATE_CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
@@ -11,14 +11,20 @@ const SITE_CSP = [
   "frame-ancestors 'self'",
 ].join('; ');
 
-// Ad networks load scripts, frames and styles from many hosts. That is allowed
-// only inside the ad iframe, so the site's own pages keep the strict policy.
-const AD_FRAME_CSP = [
+// ViteNest places ad code directly in public pages, and ad networks load
+// scripts, frames and styles from many hosts.
+const PUBLIC_CSP = [
   "default-src 'self' https: data: blob:",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:",
   "style-src 'self' 'unsafe-inline' https:",
+  "object-src 'none'",
+  "base-uri 'self'",
   "frame-ancestors 'self'",
 ].join('; ');
+
+// Passwords and client data: no ads and the strict policy. Keep in step with
+// isPrivatePage in src/lib/privatePages.ts.
+const PRIVATE_PAGES = '/:area(admin|dashboard|login|register)/:path*';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -26,6 +32,7 @@ const nextConfig: NextConfig = {
   experimental: { optimizePackageImports: ['lucide-react', 'recharts'] },
   async redirects() {
     return [
+      { source: '/contact', destination: 'https://vitenest.com/contact', permanent: true },
       { source: '/business', destination: '/guides/how-to-create-whatsapp-links-for-business', permanent: true },
       { source: '/whatsapp-floating-button', destination: '/whatsapp-button-generator', permanent: true },
       { source: '/whatsapp-html-generator', destination: '/whatsapp-button-generator', permanent: true },
@@ -37,7 +44,7 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: [
-          { key: 'Content-Security-Policy', value: SITE_CSP },
+          { key: 'Content-Security-Policy', value: PUBLIC_CSP },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -46,8 +53,8 @@ const nextConfig: NextConfig = {
       },
       // Must stay after the site-wide rule: the last match wins.
       {
-        source: '/api/display',
-        headers: [{ key: 'Content-Security-Policy', value: AD_FRAME_CSP }],
+        source: PRIVATE_PAGES,
+        headers: [{ key: 'Content-Security-Policy', value: PRIVATE_CSP }],
       },
     ];
   },

@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Add WhatsApp Live Chat to a Website | Floating Widget Guide',
-  description: 'Install floating chat widgets to drastically increase your website conversion and lead generation rates with instant WhatsApp connectivity.',
+  title: 'How to Add a WhatsApp Chat Widget to Your Website',
+  description: 'Add a floating WhatsApp chat widget with a greeting to your website. Where to paste the code, what to write and how to cover hours when you are away.',
   slug: '/guides/how-to-add-whatsapp-live-chat-to-a-website',
   type: 'article',
 });

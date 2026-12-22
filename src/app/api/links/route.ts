@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     const userId = (session.user as any).id;
     const body = await req.json();
-    const { targetUrl, type = 'LINK', campaign, name } = body;
+    const { targetUrl, type = 'LINK', campaign, name, reuse } = body;
 
     if (!targetUrl || typeof targetUrl !== 'string') {
       return NextResponse.json({ error: 'Invalid targetUrl' }, { status: 400 });
@@ -85,8 +85,13 @@ export async function POST(req: NextRequest) {
       campaignId = (existing ?? (await prisma.campaign.create({ data: { name: campaignRef, userId } }))).id;
     }
 
-    const shortId = crypto.randomBytes(3).toString('hex');
-    const link = await prisma.link.create({
+    // Tools that save as you type ask for the same link again on every visit.
+    const saved = reuse === true
+      ? await prisma.link.findFirst({ where: { userId, targetUrl, campaignId, name: null, isActive: true } })
+      : null;
+
+    const shortId = saved?.shortId ?? crypto.randomBytes(3).toString('hex');
+    const link = saved ?? await prisma.link.create({
       data: {
         shortId,
         targetUrl,

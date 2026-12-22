@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
-import { AdUnit } from '@/components/ads/AdUnit';
-import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import { ContentWithRails, ToolLayoutWithAds } from '@/components/layout/ToolLayoutWithAds';
+import { AdPlace } from '@/components/ads/AdPlace';
+import { AdsBetween } from '@/components/ads/AdsBetween';
+import { overlap, PageHero } from '@/components/layout/PageHero';
 import { FaqList } from '@/components/seo/FaqList';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { toolSchema } from '@/lib/schema';
@@ -29,6 +30,8 @@ interface SeoPageStructureProps {
   useCases?: { title: string; description: string }[];
   importantNotes?: string[];
   relatedTools?: { name: string; url: string }[];
+  /** Page-specific section shown first in the article. */
+  extra?: ReactNode;
 }
 
 export function SeoPageStructure({ 
@@ -39,47 +42,44 @@ export function SeoPageStructure({
   examples,
   useCases, 
   importantNotes,
-  relatedTools 
+  relatedTools,
+  extra,
 }: SeoPageStructureProps) {
   const schema =
     content.schema ?? toolSchema({ name: content.pageTitle, description: content.introContent, slug: content.slug });
 
   return (
     <div className="flex flex-col w-full bg-canvas min-h-screen">
-      <div className="w-full bg-gradient-to-b from-brand-soft to-canvas pb-12 pt-8">
-        <JsonLd data={schema} />
-
-        <div className="mx-auto max-w-4xl px-4">
-          <Breadcrumbs crumbs={[{ name: 'Tools', slug: '/tools' }, { name: content.h1, slug: content.slug }]} />
-          <div className="mt-6 text-center">
-            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">{content.h1}</h1>
-            <div
-              className="mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-gray-700"
-              dangerouslySetInnerHTML={{ __html: content.introContent }}
-            />
-          </div>
-        </div>
-
-        <AdUnit type="top" className="my-8" />
-
-        <div className="mt-8">
-          <ToolLayoutWithAds>{children}</ToolLayoutWithAds>
-        </div>
+      <JsonLd data={schema} />
+      <PageHero
+        crumbs={[{ name: 'Tools', slug: '/tools' }, { name: content.h1, slug: content.slug }]}
+        title={content.h1}
+        intro={<div dangerouslySetInnerHTML={{ __html: content.introContent }} />}
+        roomBelow
+      >
+        <AdPlace name="above-tool" className="mt-8" />
+      </PageHero>
+      <div className={overlap}>
+        <ToolLayoutWithAds>{children}</ToolLayoutWithAds>
       </div>
 
       <div className="w-full px-4 pb-16 pt-12">
         {content.directAnswer && (
-          <div className="mx-auto mb-12 max-w-4xl rounded-2xl border border-brand/30 bg-brand-soft p-6">
-            <p className="text-lg leading-relaxed text-brand-ink">{content.directAnswer}</p>
+          <div className="mx-auto mb-14 max-w-4xl rounded-3xl rounded-tl-md bg-brand-mist p-6 md:p-8">
+            <p className="text-lg leading-relaxed text-brand-ink md:text-xl md:leading-relaxed">{content.directAnswer}</p>
           </div>
         )}
+        {content.directAnswer && <AdPlace name="in-content" className="mb-14" />}
 
         {/* SEO Content Body */}
+        <ContentWithRails ads={3}>
         <article className="prose prose-gray max-w-4xl mx-auto space-y-12">
+        <AdsBetween>
+        {extra}
         {/* How it works */}
         {howItWorks && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">How It Works</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">How It Works</h2>
             <p className="text-gray-700 mt-4 leading-relaxed">{howItWorks}</p>
           </section>
         )}
@@ -87,7 +87,7 @@ export function SeoPageStructure({
         {/* Step by step */}
         {stepByStep && stepByStep.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Step-by-Step Instructions</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Step-by-Step Instructions</h2>
             <ol className="mt-4 space-y-2">
               {stepByStep.map((step, idx) => (
                 <li key={idx} className="text-gray-700">{step}</li>
@@ -99,9 +99,9 @@ export function SeoPageStructure({
         {/* Examples (Description List / Table equivalent) */}
         {examples && examples.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Examples</h2>
-            <div className="mt-4 bg-white border border-gray-200 rounded-xl overflow-x-auto">
-              <table className="w-full text-left text-sm m-0">
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Examples</h2>
+            <div className="mt-4 bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+              <table className="!m-0 w-full text-left text-sm">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-4 py-3 font-semibold text-gray-700">Type</th>
@@ -121,15 +121,13 @@ export function SeoPageStructure({
           </section>
         )}
 
-        <AdUnit type="section" />
-
         {/* Use Cases */}
         {useCases && useCases.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Common Use Cases</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Common Use Cases</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
               {useCases.map((uc, idx) => (
-                <div key={idx} className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div key={idx} className="rounded-2xl border border-gray-200 bg-white p-5">
                   <h3 className="font-bold text-gray-900 m-0 mb-1">{uc.title}</h3>
                   <p className="text-gray-600 m-0 text-sm">{uc.description}</p>
                 </div>
@@ -141,7 +139,7 @@ export function SeoPageStructure({
         {/* Important Notes */}
         {importantNotes && importantNotes.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Good to know</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Good to know</h2>
             <ul className="mt-4 space-y-2 list-disc pl-5">
               {importantNotes.map((note, idx) => (
                 <li key={idx} className="text-gray-700">{note}</li>
@@ -153,7 +151,7 @@ export function SeoPageStructure({
         {/* FAQ from DB */}
         {content.faq && content.faq.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Frequently Asked Questions</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Frequently Asked Questions</h2>
             <div className="mt-6">
               <FaqList items={content.faq} />
             </div>
@@ -163,11 +161,11 @@ export function SeoPageStructure({
         {/* Related Tools */}
         {relatedTools && relatedTools.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 border-b pb-2">Related Tools</h2>
+            <h2 className="m-0 text-3xl font-bold tracking-tight text-gray-900">Related Tools</h2>
             <ul className="mt-4 flex flex-wrap gap-3 list-none pl-0">
               {relatedTools.map((tool, idx) => (
                 <li key={idx} className="m-0">
-                  <Link href={tool.url} className="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg text-brand-deep font-semibold hover:border-brand transition-colors no-underline">
+                  <Link href={tool.url} className="inline-flex items-center px-5 py-2.5 bg-white border border-gray-200 rounded-full text-brand-deep font-semibold hover:border-brand transition-colors no-underline">
                     {tool.name}
                   </Link>
                 </li>
@@ -175,7 +173,9 @@ export function SeoPageStructure({
             </ul>
           </section>
         )}
+        </AdsBetween>
       </article>
+      </ContentWithRails>
       </div>
     </div>
   );

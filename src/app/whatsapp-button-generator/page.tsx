@@ -4,8 +4,8 @@ import { SeoPageStructure } from '@/components/seo/SeoPageStructure';
 import { ButtonGeneratorForm } from '@/components/button/ButtonGeneratorForm';
 
 const defaultProps = {
-  title: 'WhatsApp Button Generator | Create Click-to-Chat Buttons',
-  description: 'Design and generate custom WhatsApp chat buttons for your website. Get clean HTML/CSS output for instant click-to-chat business communication integration.',
+  title: 'WhatsApp Button Generator: Free HTML Button Code',
+  description: 'Design a WhatsApp button for your website and copy the HTML. Inline or floating, in your size and style. Works on WordPress, Shopify and Wix.',
   slug: '/whatsapp-button-generator'
 };
 
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function WhatsAppButtonGeneratorPage() {
   const content = await getPageContent(defaultProps.slug, {
     h1: 'WhatsApp Button Generator',
-    intro: 'Create high-converting, styled click-to-chat buttons for your website, landing pages, or emails without writing any code.',
+    intro: 'Design a click to chat button for your website and copy the HTML. No coding needed.',
     directAnswer: 'A WhatsApp button is a styled HTML/CSS element placed on a website that contains a WhatsApp click-to-chat link. When users click the button, it instantly opens a WhatsApp chat with your business. This tool generates the exact code needed to embed a professional, responsive WhatsApp button into any platform like WordPress, Shopify, or custom HTML sites.',
     faq: [
       {
@@ -37,9 +37,9 @@ export default async function WhatsAppButtonGeneratorPage() {
   const stepByStep = [
     "Enter the WhatsApp or WhatsApp Business phone number you want customers to contact.",
     "Customize the button text (e.g., 'Chat with us', 'Get Support').",
-    "Select your preferred button style, shape, and color scheme.",
+    "Select the button style, size and shape.",
     "Choose whether the button should be inline (static) or floating (fixed to the screen corner).",
-    "Click 'Copy HTML Code' and paste it into your website's editor."
+    "Copy the code and paste it into your website's editor."
   ];
 
   const examples = [
@@ -52,7 +52,7 @@ export default async function WhatsAppButtonGeneratorPage() {
     { title: "E-commerce Stores", description: "Add a 'Chat for Size Guide' or 'Ask about this product' button to product pages to reduce cart abandonment." },
     { title: "Service Businesses", description: "Implement a floating WhatsApp widget so visitors can instantly request a quote or book an appointment." },
     { title: "Landing Pages", description: "Use highly visible WhatsApp buttons as the primary Call To Action (CTA) for lead generation campaigns." },
-    { title: "Email Campaigns", description: "Generate image-based buttons or styled links to include in your newsletters for immediate business communication." }
+    { title: "Email Campaigns", description: "Use the HTML link style in a newsletter so readers can reply on WhatsApp. Send yourself a test first, because email apps differ." }
   ];
 
   const importantNotes = [
@@ -62,13 +62,13 @@ export default async function WhatsAppButtonGeneratorPage() {
   ];
 
   const relatedTools = [
-    { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' },
+    { name: 'WhatsApp Link Generator', url: '/' },
     { name: 'WhatsApp QR Code Generator', url: '/whatsapp-qr-code-generator' },
     { name: 'WhatsApp Campaign Tracker', url: '/whatsapp-campaign-tracker' }
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#F7FAF8]">
+    <div className="flex flex-col min-h-screen bg-canvas">
       <SeoPageStructure 
         content={content} 
         howItWorks="The generator combines your phone number and pre-filled message to create an official wa.me link. It then wraps this link in customized, inline-styled HTML. This ensures that the button looks professional and functions perfectly on any website platform, completely independent of your site's existing CSS framework."
@@ -78,7 +78,7 @@ export default async function WhatsAppButtonGeneratorPage() {
         importantNotes={importantNotes}
         relatedTools={relatedTools}
       >
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <ButtonGeneratorForm initialMode="inline" />
         </div>
       </SeoPageStructure>

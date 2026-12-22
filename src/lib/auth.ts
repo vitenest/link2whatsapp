@@ -40,6 +40,10 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Invalid email or password');
         }
 
+        if (!user.isActive) {
+          throw new Error('Account blocked');
+        }
+
         return {
           id: user.id,
           email: user.email,
@@ -58,7 +62,14 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.sub = user.id;
+        return token;
       }
+      // Ends the session of a client who is blocked while signed in. A database
+      // problem must not sign everyone out, so only a definite answer counts.
+      const account = await prisma.user
+        .findUnique({ where: { id: token.sub ?? '' }, select: { isActive: true } })
+        .catch(() => undefined);
+      if (account === null || account?.isActive === false) throw new Error('Account blocked or deleted');
       return token;
     },
   },

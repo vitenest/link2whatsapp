@@ -74,7 +74,7 @@ export function IndustryPageTemplate({ content, useCases, templates, faq, Genera
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Leveraging QR Codes</h2>
             <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm h-full">
               <p className="text-gray-700 leading-relaxed mb-4">{content.qrUseCases}</p>
-              <Link href="/whatsapp-qr-code-generator" className="text-[#25D366] font-medium hover:underline">
+              <Link href="/whatsapp-qr-code-generator" className="text-brand-deep font-medium hover:underline">
                 Go to QR Code Generator &rarr;
               </Link>
             </div>
@@ -84,7 +84,7 @@ export function IndustryPageTemplate({ content, useCases, templates, faq, Genera
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Tracking & Analytics</h2>
             <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm h-full">
               <p className="text-gray-700 leading-relaxed mb-4">{content.trackingExamples}</p>
-              <Link href="/dashboard" className="text-[#25D366] font-medium hover:underline">
+              <Link href="/dashboard" className="text-brand-deep font-medium hover:underline">
                 Sign in to view tracking dashboard &rarr;
               </Link>
             </div>

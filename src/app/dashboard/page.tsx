@@ -131,12 +131,12 @@ export default async function DashboardOverviewPage() {
           <p className="text-3xl font-extrabold text-gray-900">{uniqueVisitors.toLocaleString()}</p>
         </div>
         
-        <div className="bg-[#E8F8F0] p-5 rounded-2xl border border-[#25D366]/30 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center gap-2 text-[#075E54] mb-2">
+        <div className="bg-brand-soft p-5 rounded-2xl border border-brand/30 shadow-sm flex flex-col justify-between">
+          <div className="flex items-center gap-2 text-brand-deep mb-2">
             <MousePointerClick size={16} />
             <h3 className="text-xs font-semibold uppercase tracking-wider">Clicks Today</h3>
           </div>
-          <p className="text-3xl font-extrabold text-[#075E54]">{clicksToday.toLocaleString()}</p>
+          <p className="text-3xl font-extrabold text-brand-deep">{clicksToday.toLocaleString()}</p>
         </div>
         
         <div className="bg-gray-900 p-5 rounded-2xl shadow-sm flex flex-col justify-between">
@@ -171,7 +171,7 @@ export default async function DashboardOverviewPage() {
                       <span className="text-gray-500 text-xs font-medium">{percentage}%</span>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                      <div className={`h-1.5 rounded-full ${idx === 0 ? 'bg-[#25D366]' : idx === 1 ? 'bg-[#128C7E]' : 'bg-gray-300'}`} style={{ width: `${percentage}%` }}></div>
+                      <div className={`h-1.5 rounded-full ${idx === 0 ? 'bg-brand' : idx === 1 ? 'bg-brand-dark' : 'bg-gray-300'}`} style={{ width: `${percentage}%` }}></div>
                     </div>
                   </div>
                 );
@@ -198,7 +198,7 @@ export default async function DashboardOverviewPage() {
                 return (
                   <div key={type} className="flex h-full flex-col items-center justify-end gap-2 group cursor-default">
                     <div className="text-xs font-bold text-gray-400 group-hover:text-gray-700 transition-colors">{percentage}%</div>
-                    <div className="min-h-0 w-12 bg-[#25D366] rounded-t-lg transition-all opacity-80 group-hover:opacity-100" style={{ height: `${height}%` }}></div>
+                    <div className="min-h-0 w-12 bg-brand rounded-t-lg transition-all opacity-80 group-hover:opacity-100" style={{ height: `${height}%` }}></div>
                     <div className="text-xs font-medium text-gray-500 capitalize">{type}</div>
                   </div>
                 );
@@ -231,7 +231,7 @@ export default async function DashboardOverviewPage() {
       <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-bold text-gray-900">Recent Links</h3>
-          <Link href="/dashboard/links" className="text-sm font-medium text-[#075E54] hover:underline flex items-center gap-1">
+          <Link href="/dashboard/links" className="text-sm font-medium text-brand-deep hover:underline flex items-center gap-1">
             View all <ArrowRight size={14} />
           </Link>
         </div>
@@ -251,7 +251,7 @@ export default async function DashboardOverviewPage() {
                 recentLinks.map((link: any) => (
                   <tr key={link.id} className="hover:bg-gray-50 transition-colors">
                     <td className="py-3 px-2">
-                      <a href={`/go/${link.shortId}`} target="_blank" className="font-medium text-gray-900 hover:text-[#25D366]">
+                      <a href={`/go/${link.shortId}`} target="_blank" className="font-medium text-gray-900 hover:text-brand">
                         link2whatsapp.com/go/{link.shortId}
                       </a>
                     </td>
@@ -271,7 +271,7 @@ export default async function DashboardOverviewPage() {
               ) : (
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-gray-500">
-                    No links created yet. <Link href="/" className="text-[#25D366] hover:underline">Create one now.</Link>
+                    No links created yet. <Link href="/" className="text-brand-deep hover:underline">Create one now.</Link>
                   </td>
                 </tr>
               )}
@@ -299,7 +299,7 @@ export default async function DashboardOverviewPage() {
                     <p className="text-sm font-medium text-gray-900">Created a tracked WhatsApp link</p>
                     <p className="text-xs text-gray-500 mt-0.5">
                       Target: {link.targetUrl.substring(0, 40)}{link.targetUrl.length > 40 ? '...' : ''}
-                      {link.campaign && <span className="ml-2 text-[#075E54] font-medium">Campaign: {link.campaign.name}</span>}
+                      {link.campaign && <span className="ml-2 text-brand-deep font-medium">Campaign: {link.campaign.name}</span>}
                     </p>
                   </div>
                   <div className="text-xs text-gray-400 font-medium">

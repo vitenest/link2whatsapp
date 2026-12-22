@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Agencies & Marketers | Track Ad Conversions',
-  description: 'How digital marketing agencies use WhatsApp tracking links to prove ROI, generate B2B leads, and manage client communications efficiently.',
+  title: 'WhatsApp Marketing for Agencies: Track Client Campaigns',
+  description: 'Give each client campaign its own WhatsApp link and compare clicks by source and device. Free tracking, message examples and QR ideas for agencies.',
   slug: '/whatsapp-for-agencies'
 };
 
@@ -16,7 +16,7 @@ export default function AgenciesIndustryPage() {
   const content = {
     title: 'WhatsApp for Digital Agencies & Marketers',
     subtitle: 'Track Click-to-WhatsApp ad campaigns and prove exact ROI to your clients.',
-    explanation: 'Agencies running Click-to-WhatsApp ads often struggle to prove ROI because standard wa.me links are a black box. By utilizing tracked campaign links, agencies can capture granular analytics (clicks, devices, geo-location) before the user enters WhatsApp, proving the exact value generated for the client.',
+    explanation: 'Agencies running Click-to-WhatsApp ads often struggle to prove ROI because standard wa.me links are a black box. By utilizing tracked campaign links, agencies can capture granular analytics (clicks, devices, sources) before the user enters WhatsApp, proving the exact value generated for the client.',
     useCases: [
       { title: "Facebook & Google Ad Tracking", description: "Replace standard destination URLs with tracking links to monitor the Click-Through Rate (CTR) of WhatsApp ad campaigns accurately." },
       { title: "B2B Client Onboarding", description: "Create a dedicated onboarding WhatsApp link for new agency clients to submit their initial requirements." },
@@ -42,7 +42,7 @@ export default function AgenciesIndustryPage() {
     ],
     relatedTools: [
       { name: 'WhatsApp Campaign Tracker', url: '/whatsapp-campaign-tracker' },
-      { name: 'WhatsApp Link Generator', url: '/whatsapp-link-generator' }
+      { name: 'WhatsApp Link Generator', url: '/' }
     ],
     schema: {
       "@context": "https://schema.org",
@@ -54,7 +54,7 @@ export default function AgenciesIndustryPage() {
 
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Start Tracking Ad Campaigns</h2>
          <div className="text-center text-gray-600 mb-6">Create a trackable short link to use in your Facebook or Google Ads.</div>
          <a href="/whatsapp-campaign-tracker" className="btn-primary w-full text-center">Go to Campaign Tracker</a>

@@ -1,5 +1,7 @@
 export const SITE_URL = 'https://link2whatsapp.com';
 export const SITE_NAME = 'Link2WhatsApp';
+/** Support, abuse reports and forgotten passwords all go to the ViteNest contact page. */
+export const CONTACT_URL = 'https://vitenest.com/contact';
 export const OG_IMAGE = '/opengraph-image';
 
 export interface ToolInfo {
@@ -9,10 +11,10 @@ export interface ToolInfo {
   cta: string;
 }
 
-/** One list used by the home page, tools page, footer, llms.txt and WebMCP. */
+/** One list used by the home page, tools page, footer, sitemap, llms.txt and WebMCP. */
 export const TOOLS: ToolInfo[] = [
   {
-    name: 'WhatsApp Link Generator',
+    name: 'wa.me Link Generator',
     slug: '/whatsapp-link-generator',
     description: 'Create a wa.me click-to-chat link with an optional pre-filled message.',
     cta: 'Create a link',
@@ -20,7 +22,7 @@ export const TOOLS: ToolInfo[] = [
   {
     name: 'WhatsApp QR Code Generator',
     slug: '/whatsapp-qr-code-generator',
-    description: 'Make a scannable WhatsApp QR code in your colors. Download PNG or SVG.',
+    description: 'Make a WhatsApp QR code with your logo and colors. Download PNG or SVG.',
     cta: 'Make a QR code',
   },
   {
@@ -36,10 +38,16 @@ export const TOOLS: ToolInfo[] = [
     cta: 'Design a button',
   },
   {
-    name: 'WhatsApp Message Generator',
+    name: 'WhatsApp Message Templates',
     slug: '/whatsapp-message-generator',
-    description: 'Start from ready-made sales, support and booking messages, then turn one into a link.',
+    description: 'Copy ready-made greeting, away, sales and support messages, or turn one into a link.',
     cta: 'Write a message',
+  },
+  {
+    name: 'Message Without Saving Number',
+    slug: '/whatsapp-without-saving-number',
+    description: 'Open a WhatsApp chat with any number without adding it to your contacts.',
+    cta: 'Open a chat',
   },
   {
     name: 'WhatsApp Link Tracker',

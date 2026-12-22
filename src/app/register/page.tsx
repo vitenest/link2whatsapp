@@ -52,8 +52,8 @@ function RegisterForm() {
   if (success) {
     return (
       <div className="max-w-md w-full space-y-8 bg-white p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-100 text-center animate-in fade-in zoom-in duration-500">
-        <div className="w-20 h-20 bg-[#DCF8C6] rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
-          <svg className="w-10 h-10 text-[#25D366]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="w-20 h-20 bg-brand-mist rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+          <svg className="w-10 h-10 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
           </svg>
         </div>
@@ -63,7 +63,7 @@ function RegisterForm() {
         </p>
         <Link 
           href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-          className="w-full inline-flex justify-center py-4 px-4 border border-transparent text-lg font-bold rounded-xl text-white bg-[#25D366] hover:bg-[#128C7E] shadow-lg transform hover:-translate-y-1 transition-all"
+          className="w-full inline-flex justify-center py-4 px-4 border border-transparent text-lg font-bold rounded-xl text-brand-ink bg-brand hover:bg-brand-hover shadow-lg transform hover:-translate-y-1 transition-all"
         >
           Go to Login
         </Link>
@@ -72,14 +72,14 @@ function RegisterForm() {
   }
 
   return (
-    <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
+    <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-3xl border border-gray-200">
       <div>
         <h2 className="mt-2 text-center text-3xl font-extrabold text-gray-900">
           Create an account
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
           Already have an account?{' '}
-          <Link href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`} className="font-medium text-[#25D366] hover:text-[#128C7E]">
+          <Link href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`} className="font-medium text-brand-deep hover:text-brand-dark">
             Sign in instead
           </Link>
         </p>
@@ -100,7 +100,7 @@ function RegisterForm() {
               name="name"
               type="text"
               required
-              className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-lg placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-[#25D366] focus:border-[#25D366] sm:text-sm"
+              className="field mt-1"
               placeholder="John Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -114,7 +114,7 @@ function RegisterForm() {
               type="email"
               autoComplete="email"
               required
-              className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-lg placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-[#25D366] focus:border-[#25D366] sm:text-sm"
+              className="field mt-1"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -127,7 +127,7 @@ function RegisterForm() {
               name="password"
               type="password"
               required
-              className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-lg placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-[#25D366] focus:border-[#25D366] sm:text-sm"
+              className="field mt-1"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -140,7 +140,7 @@ function RegisterForm() {
               name="confirmPassword"
               type="password"
               required
-              className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-lg placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-[#25D366] focus:border-[#25D366] sm:text-sm"
+              className="field mt-1"
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -152,7 +152,7 @@ function RegisterForm() {
           <button
             type="submit"
             disabled={loading}
-            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-[#25D366] hover:bg-[#128C7E] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#25D366] disabled:opacity-50 transition-colors"
+            className="btn-primary w-full disabled:opacity-60"
           >
             {loading ? 'Creating account...' : 'Sign up'}
           </button>
@@ -164,7 +164,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7FAF8] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center bg-canvas py-12 px-4 sm:px-6 lg:px-8">
       <Suspense fallback={<div className="max-w-md w-full text-center text-gray-500">Loading...</div>}>
         <RegisterForm />
       </Suspense>

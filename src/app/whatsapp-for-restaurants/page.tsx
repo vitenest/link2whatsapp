@@ -3,8 +3,8 @@ import { getSeoMetadata } from '@/lib/seo';
 import { IndustryPageStructure } from '@/components/industry/IndustryPageStructure';
 
 const defaultProps = {
-  title: 'WhatsApp for Restaurants | Take Orders & Reservations',
-  description: 'Discover how restaurants, cafes, and food delivery services use WhatsApp QR codes and links to take direct orders and manage table reservations without third-party fees.',
+  title: 'WhatsApp for Restaurants: Take Orders and Bookings',
+  description: 'Take food orders and table bookings on WhatsApp. Ready messages, table QR code ideas and a free link generator for restaurants and cafes.',
   slug: '/whatsapp-for-restaurants'
 };
 
@@ -54,7 +54,7 @@ export default function RestaurantsIndustryPage() {
 
   return (
     <IndustryPageStructure content={content} slug={defaultProps.slug}>
-       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+       <div className="card p-6 md:p-10">
          <h2 className="text-xl font-bold mb-4 text-center text-gray-900">Create a Restaurant Reservation Link</h2>
          <div className="text-center text-gray-600 mb-6">Generate a link with a pre-filled reservation template.</div>
          <a href="/whatsapp-link-generator?text=Hello%2C%20I%27d%20like%20to%20book%20a%20table%20for..." className="btn-primary w-full text-center">Open Link Generator</a>

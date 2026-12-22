@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
-import { BarChart2, Check, Copy, Download, ExternalLink, Loader2, QrCode } from 'lucide-react';
+import { BarChart2, Check, Copy, Download, ExternalLink, Loader2, MessageCircle, MousePointerClick, QrCode } from 'lucide-react';
+import { ResultStage } from '@/components/ads/ResultStage';
+import { ChatPreview } from '@/components/home/ChatPreview';
 import { CountrySelect } from '@/components/CountrySelect';
-import { COUNTRIES } from '@/lib/countries';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
-import { slowScrollTo } from '@/lib/scroll';
+import { useToolDraft } from '@/lib/useToolDraft';
 
 const QRCodeCanvas = dynamic(() => import('qrcode.react').then((m) => m.QRCodeCanvas), {
   ssr: false,
@@ -23,12 +24,7 @@ interface Result {
   tracked: boolean;
 }
 
-interface LinkGeneratorProps {
-  /** Shown between the form and the result once a link has been generated. */
-  resultAd?: ReactNode;
-}
-
-export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
+export function LinkGenerator() {
   const { status } = useSession();
   const isLoggedIn = status === 'authenticated';
 
@@ -41,16 +37,22 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
   const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
 
   const [result, setResult] = useState<Result | null>(null);
+  const [run, setRun] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const resultRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
-  // Start from, in order: work saved before signing in, a template passed in the
-  // URL by another tool, the visitor's own country.
+  useToolDraft({ dial, phone, message }, (draft) => {
+    setDial(draft.dial);
+    setPhone(draft.phone);
+    setMessage(draft.message);
+  });
+
+  // Start from work saved before signing in, else a template passed in the URL by
+  // another tool. CountrySelect fills in the visitor's own country.
   useEffect(() => {
     try {
       const saved = localStorage.getItem(PENDING_KEY);
@@ -69,10 +71,6 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
     const params = new URLSearchParams(window.location.search);
     const text = params.get('text') ?? params.get('message');
     if (text) setMessage(text.slice(0, MAX_MESSAGE));
-
-    const region = navigator.language.split('-')[1]?.toUpperCase();
-    const local = COUNTRIES.find((c) => c.iso === region);
-    if (local) setDial(local.dial);
   }, []);
 
   useEffect(() => {
@@ -82,10 +80,6 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
       .then((data) => data?.campaigns && setCampaigns(data.campaigns))
       .catch(() => undefined); // The picker is optional; the form works without it.
   }, [isLoggedIn]);
-
-  useEffect(() => {
-    if (result && resultRef.current) slowScrollTo(resultRef.current);
-  }, [result]);
 
   const handleGenerate = async (e: FormEvent) => {
     e.preventDefault();
@@ -100,6 +94,7 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
     const url = buildWhatsAppUrl(dial, phone, message);
     if (!isLoggedIn || !track) {
       setResult({ url, tracked: false });
+      setRun((n) => n + 1);
       return;
     }
 
@@ -117,6 +112,7 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
       setError('The tracked link could not be saved, so this is a normal link without analytics. Try again to track it.');
       setResult({ url, tracked: false });
     } finally {
+      setRun((n) => n + 1);
       setBusy(false);
     }
   };
@@ -159,8 +155,9 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <form onSubmit={handleGenerate} noValidate className="card space-y-5 p-5 text-left sm:p-8">
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="card grid overflow-hidden lg:grid-cols-[1fr_340px]">
+      <form onSubmit={handleGenerate} noValidate className="min-w-0 space-y-5 p-5 text-left sm:p-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
           <div className="sm:col-span-2">
             <label htmlFor="lg-country" className="mb-2 block text-sm font-semibold text-gray-800">Country</label>
@@ -202,7 +199,7 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
           <textarea
             id="lg-message"
             name="message"
-            rows={3}
+            rows={4}
             maxLength={MAX_MESSAGE}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -258,12 +255,12 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
         </button>
         <p className="text-center text-sm text-gray-600">Free and unlimited. No signup needed.</p>
       </form>
+      <ChatPreview dial={dial} phone={phone} message={message} />
+      </div>
 
       {result && (
-        <>
-          <div className="my-8">{resultAd}</div>
-
-          <div ref={resultRef} role="status" className="card overflow-hidden border-brand/40 text-left">
+        <ResultStage run={run}>
+          <div role="status" className="card overflow-hidden border-brand/40 text-left">
             <div className="flex items-center gap-3 bg-brand-deep px-5 py-4 text-white sm:px-8">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-brand-ink"><Check size={18} strokeWidth={3} /></span>
               <h2 className="text-lg font-bold">Your WhatsApp link is ready</h2>
@@ -281,8 +278,18 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
                   <a href={result.url} target="_blank" rel="noopener noreferrer" className="btn-secondary px-3 text-sm">
                     <ExternalLink size={16} /> Test link
                   </a>
-                  <Link href={`/whatsapp-qr-code-generator?link=${encodeURIComponent(result.url)}`} className="btn-secondary px-3 text-sm">
+                  {/* The other tools pick up the number and message from the saved draft. */}
+                  <Link
+                    href={result.tracked ? `/whatsapp-qr-code-generator?link=${encodeURIComponent(result.url)}` : '/whatsapp-qr-code-generator'}
+                    className="btn-secondary px-3 text-sm"
+                  >
                     <QrCode size={16} /> Style QR
+                  </Link>
+                  <Link href="/whatsapp-button-generator" className="btn-secondary px-3 text-sm">
+                    <MousePointerClick size={16} /> Make button
+                  </Link>
+                  <Link href="/whatsapp-live-chat-widget" className="btn-secondary px-3 text-sm">
+                    <MessageCircle size={16} /> Chat widget
                   </Link>
                 </div>
               </div>
@@ -330,7 +337,7 @@ export function LinkGenerator({ resultAd }: LinkGeneratorProps) {
           <button type="button" onClick={reset} className="mx-auto mt-5 block text-sm font-medium text-gray-700 underline hover:text-gray-900">
             Create another link
           </button>
-        </>
+        </ResultStage>
       )}
     </div>
   );

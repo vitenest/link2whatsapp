@@ -1,21 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { VisibilityWrapper } from "@/components/layout/VisibilityWrapper";
 import AuthProvider from "@/components/auth/AuthProvider";
-import { AdUnit } from "@/components/ads/AdUnit";
-import { AnchorAd } from "@/components/ads/AnchorAd";
+import { ViteNestLoader } from "@/components/ads/ViteNestLoader";
+import { TagManager } from "@/components/shared/TagManager";
+import { getGtmId } from "@/lib/gtm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WebMcpTools } from "@/components/seo/WebMcpTools";
-import { resolveAd } from "@/lib/ads";
 import { prisma } from "@/lib/prisma";
 import { siteSchema } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
   display: "swap",
 });
@@ -42,16 +42,21 @@ export const viewport: Viewport = {
 };
 
 // Pages are served prebuilt and refreshed in the background every 5 minutes, so
-// ad and SEO changes saved in the database still appear without a deploy.
+// SEO changes saved in the database still appear without a deploy.
 export const revalidate = 300;
 
 async function getSiteCode() {
-  if (!process.env.DATABASE_URL) return null;
+  if (!process.env.DATABASE_URL) return {};
   try {
-    return await prisma.siteSettings.findUnique({ where: { id: "global" } });
+    const [code, gtmId] = await Promise.all([prisma.siteSettings.findUnique({ where: { id: "global" } }), getGtmId()]);
+    const headerCode = code?.headerCode;
+    const footerCode = code?.footerCode;
+    // The same container may already be in code saved by the previous admin panel.
+    const loaded = gtmId && `${headerCode}${footerCode}`.includes(gtmId);
+    return { headerCode, footerCode, gtmId: loaded ? null : gtmId };
   } catch {
     console.error("Site settings could not be read from the database.");
-    return null;
+    return {};
   }
 }
 
@@ -61,13 +66,13 @@ function RawCode({ html }: { html?: string | null }) {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [siteCode, anchorAd] = await Promise.all([getSiteCode(), resolveAd("anchor")]);
+  const siteCode = await getSiteCode();
 
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-canvas font-sans text-gray-900">
         <JsonLd data={siteSchema} />
-        <RawCode html={siteCode?.headerCode} />
+        <RawCode html={siteCode.headerCode} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
           Skip to content
         </a>
@@ -82,13 +87,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <Footer />
           </VisibilityWrapper>
         </AuthProvider>
-        {anchorAd && (
-          <AnchorAd>
-            <AdUnit type="anchor" />
-          </AnchorAd>
-        )}
+        {siteCode.gtmId && <TagManager id={siteCode.gtmId} />}
+        <ViteNestLoader />
         <WebMcpTools />
-        <RawCode html={siteCode?.footerCode} />
+        <RawCode html={siteCode.footerCode} />
       </body>
     </html>
   );

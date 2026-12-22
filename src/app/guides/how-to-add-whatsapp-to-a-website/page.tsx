@@ -2,8 +2,8 @@ import { pageMetadata } from '@/lib/seo';
 import { GuidePageStructure } from '@/components/guides/GuidePageStructure';
 
 export const metadata = pageMetadata({
-  title: 'How to Add WhatsApp to a Website | CMS Integration Guide',
-  description: 'Learn the different methods of embedding WhatsApp into your website, from simple hyperlinks to floating chat widgets.',
+  title: 'How to Add WhatsApp to Your Website (Free, No Plugin)',
+  description: 'Add WhatsApp chat to a website with a link, a button or a floating widget. Steps for HTML, WordPress, Shopify and Wix, without a paid plugin.',
   slug: '/guides/how-to-add-whatsapp-to-a-website',
   type: 'article',
 });

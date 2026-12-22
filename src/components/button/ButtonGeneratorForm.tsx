@@ -7,6 +7,8 @@ import { useSession } from 'next-auth/react';
 import { CountrySelect } from '@/components/CountrySelect';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
+import { ResultStage } from '@/components/ads/ResultStage';
+import { useToolDraft } from '@/lib/useToolDraft';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
 export function ButtonGeneratorForm({ initialMode = 'inline' }: { initialMode?: ButtonGeneratorMode }) {
@@ -41,6 +43,12 @@ export function ButtonGeneratorForm({ initialMode = 'inline' }: { initialMode?: 
   
   const [campaign, setCampaign] = useState('');
 
+  useToolDraft({ dial: countryCode, phone: phoneNumber, message: message }, (draft) => {
+    setCountryCode(draft.dial);
+    setPhoneNumber(draft.phone);
+    setMessage(draft.message);
+  });
+
   const ctaPresets = ['Chat with us', 'Contact us', 'Ask us on WhatsApp', 'Get a quote', 'Book now', 'Order on WhatsApp'];
 
   const hasPhone = isValidPhone(countryCode, phoneNumber);
@@ -60,7 +68,7 @@ export function ButtonGeneratorForm({ initialMode = 'inline' }: { initialMode?: 
         const res = await fetch('/api/links', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign }),
+          body: JSON.stringify({ targetUrl: url, type: 'LINK', campaign, reuse: true }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -148,13 +156,25 @@ ${deskCSS}
 
   const code = generateCode();
 
+  const [run, setRun] = useState(0); // 0 until the visitor presses Generate
+  const [error, setError] = useState('');
+  const handleGenerate = () => {
+    if (!hasPhone) {
+      setError('Enter a valid phone number first, without the country code.');
+      return;
+    }
+    setError('');
+    setRun((n) => n + 1);
+  };
+
   return (
-    <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-8">
+    <div className="mx-auto max-w-6xl">
+    <div className="flex flex-col lg:flex-row gap-8">
       
       <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         <form 
           onSubmit={(e) => e.preventDefault()}
-          className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-6 md:p-8"
+          className="card p-6 md:p-8"
           toolname="generate_whatsapp_button"
           tooldescription="Generate customizable HTML/CSS code for a WhatsApp chat button."
         >
@@ -166,7 +186,7 @@ ${deskCSS}
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-bold text-gray-900 border-b pb-2">1. Destination</h3>
+            <h3 className="font-bold text-gray-900 tracking-tight">1. Destination</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="min-w-0">
                 <label className="block text-xs font-semibold text-gray-700 mb-1">Country</label>
@@ -184,7 +204,7 @@ ${deskCSS}
                   toolparamdescription="The destination WhatsApp phone number"
                   value={phoneNumber} 
                   onChange={e=>setPhoneNumber(e.target.value)} 
-                  className="w-full border-gray-300 rounded text-sm py-2 text-gray-900 placeholder-gray-400" 
+                  className="field" 
                   placeholder="555 123 4567" 
                 />
               </div>
@@ -197,7 +217,7 @@ ${deskCSS}
                 toolparamdescription="The optional pre-filled message."
                 value={message} 
                 onChange={e=>setMessage(e.target.value)} 
-                className="w-full border-gray-300 rounded text-sm py-2 text-gray-900 placeholder-gray-400" 
+                className="field" 
                 placeholder="I'm interested in..." 
               />
             </div>
@@ -212,7 +232,7 @@ ${deskCSS}
                   type="text" 
                   value={campaign} 
                   onChange={e=>setCampaign(e.target.value)} 
-                  className="w-full border-gray-300 rounded text-sm py-2 text-gray-900 placeholder-gray-400" 
+                  className="field" 
                   placeholder="e.g. Website Hero Button" 
                 />
                 <p className="text-[10px] text-brand-deep mt-1">Will be tracked in your analytics dashboard.</p>
@@ -221,9 +241,9 @@ ${deskCSS}
           </div>
 
           <div className="space-y-4 mt-8">
-            <h3 className="font-bold text-gray-900 border-b pb-2">2. CTA Text</h3>
+            <h3 className="font-bold text-gray-900 tracking-tight">2. CTA Text</h3>
             <div>
-              <input type="text" value={buttonText} onChange={e=>setButtonText(e.target.value)} className="w-full border-gray-300 rounded text-sm py-2 mb-3 text-gray-900 placeholder-gray-400" />
+              <input type="text" value={buttonText} onChange={e=>setButtonText(e.target.value)} className="field mb-3" />
               <div className="flex flex-wrap gap-2">
                 {ctaPresets.map(cta => (
                   <button type="button" key={cta} onClick={() => setButtonText(cta)} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-colors">
@@ -236,11 +256,11 @@ ${deskCSS}
 
           {mode === 'inline' && (
             <div className="space-y-4 mt-8">
-              <h3 className="font-bold text-gray-900 border-b pb-2">3. Styling</h3>
+              <h3 className="font-bold text-gray-900 tracking-tight">3. Styling</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Style</label>
-                  <select value={buttonStyle} onChange={e=>setButtonStyle(e.target.value as any)} className="w-full border-gray-300 rounded text-sm py-2">
+                  <select value={buttonStyle} onChange={e=>setButtonStyle(e.target.value as any)} className="field">
                     <option value="solid">Solid Background</option>
                     <option value="outline">Outline</option>
                     <option value="minimal">Minimal / Text Only</option>
@@ -248,7 +268,7 @@ ${deskCSS}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Size</label>
-                  <select value={size} onChange={e=>setSize(e.target.value as any)} className="w-full border-gray-300 rounded text-sm py-2">
+                  <select value={size} onChange={e=>setSize(e.target.value as any)} className="field">
                     <option value="sm">Small</option>
                     <option value="md">Medium</option>
                     <option value="lg">Large</option>
@@ -256,14 +276,14 @@ ${deskCSS}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Border Radius</label>
-                  <select value={borderRadius} onChange={e=>setBorderRadius(e.target.value as any)} className="w-full border-gray-300 rounded text-sm py-2">
+                  <select value={borderRadius} onChange={e=>setBorderRadius(e.target.value as any)} className="field">
                     <option value="square">Square</option>
                     <option value="rounded">Rounded</option>
                     <option value="pill">Pill</option>
                   </select>
                 </div>
                 <div className="flex items-center pt-5">
-                  <input type="checkbox" id="icon" checked={showIcon} onChange={e=>setShowIcon(e.target.checked)} className="rounded text-[#25D366] mr-2" />
+                  <input type="checkbox" id="icon" checked={showIcon} onChange={e=>setShowIcon(e.target.checked)} className="mr-2 h-4 w-4 accent-brand-dark" />
                   <label htmlFor="icon" className="text-sm font-medium">Show WhatsApp Icon</label>
                 </div>
               </div>
@@ -272,30 +292,30 @@ ${deskCSS}
 
           {mode === 'floating' && (
             <div className="space-y-4 mt-8">
-              <h3 className="font-bold text-gray-900 border-b pb-2">3. Floating Options</h3>
+              <h3 className="font-bold text-gray-900 tracking-tight">3. Floating Options</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Position</label>
-                  <select value={position} onChange={e=>setPosition(e.target.value as any)} className="w-full border-gray-300 rounded text-sm py-2">
+                  <select value={position} onChange={e=>setPosition(e.target.value as any)} className="field">
                     <option value="right">Bottom Right</option>
                     <option value="left">Bottom Left</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Bottom Spacing (px)</label>
-                  <input type="number" value={bottomSpacing} onChange={e=>setBottomSpacing(Number(e.target.value))} className="w-full border-gray-300 rounded text-sm py-2" />
+                  <input type="number" value={bottomSpacing} onChange={e=>setBottomSpacing(Number(e.target.value))} className="field" />
                 </div>
                 <div className="col-span-2 flex flex-col gap-2 pt-2">
                   <label className="flex items-center">
-                    <input type="checkbox" checked={iconOnly} onChange={e=>setIconOnly(e.target.checked)} className="rounded text-[#25D366] mr-2" />
+                    <input type="checkbox" checked={iconOnly} onChange={e=>setIconOnly(e.target.checked)} className="mr-2 h-4 w-4 accent-brand-dark" />
                     <span className="text-sm">Icon Only (Hide text)</span>
                   </label>
                   <label className="flex items-center">
-                    <input type="checkbox" checked={hideMobile} onChange={e=>setHideMobile(e.target.checked)} className="rounded text-[#25D366] mr-2" />
+                    <input type="checkbox" checked={hideMobile} onChange={e=>setHideMobile(e.target.checked)} className="mr-2 h-4 w-4 accent-brand-dark" />
                     <span className="text-sm">Hide on Mobile</span>
                   </label>
                   <label className="flex items-center">
-                    <input type="checkbox" checked={hideDesktop} onChange={e=>setHideDesktop(e.target.checked)} className="rounded text-[#25D366] mr-2" />
+                    <input type="checkbox" checked={hideDesktop} onChange={e=>setHideDesktop(e.target.checked)} className="mr-2 h-4 w-4 accent-brand-dark" />
                     <span className="text-sm">Hide on Desktop</span>
                   </label>
                 </div>
@@ -305,18 +325,18 @@ ${deskCSS}
 
           {mode === 'html' && (
             <div className="space-y-4 mt-8">
-              <h3 className="font-bold text-gray-900 border-b pb-2">3. HTML Options</h3>
+              <h3 className="font-bold text-gray-900 tracking-tight">3. HTML Options</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Format</label>
-                  <select value={htmlTag} onChange={e=>setHtmlTag(e.target.value as any)} className="w-full border-gray-300 rounded text-sm py-2">
+                  <select value={htmlTag} onChange={e=>setHtmlTag(e.target.value as any)} className="field">
                     <option value="a">&lt;a&gt; (Link)</option>
                     <option value="button">&lt;button&gt; (Script)</option>
                     <option value="js">JavaScript Snippet</option>
                   </select>
                 </div>
                 <div className="flex items-center pt-5">
-                  <input type="checkbox" id="iconHtml" checked={showIcon} onChange={e=>setShowIcon(e.target.checked)} className="rounded text-[#25D366] mr-2" disabled={htmlTag === 'js'} />
+                  <input type="checkbox" id="iconHtml" checked={showIcon} onChange={e=>setShowIcon(e.target.checked)} className="mr-2 h-4 w-4 accent-brand-dark" disabled={htmlTag === 'js'} />
                   <label htmlFor="iconHtml" className={`text-sm font-medium ${htmlTag === 'js' ? 'text-gray-400' : ''}`}>Include SVG Icon</label>
                 </div>
               </div>
@@ -329,7 +349,7 @@ ${deskCSS}
 
       <div className="w-full lg:w-1/2 flex flex-col space-y-6">
         {/* PREVIEW */}
-        <div className="bg-white rounded-2xl shadow-lg shadow-brand-ink/5 border border-gray-200 p-8 text-center min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden ">
+        <div className="card p-8 text-center min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden ">
           <h3 className="absolute top-4 left-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Live Preview</h3>
           
           {mode === 'inline' && (
@@ -356,28 +376,35 @@ ${deskCSS}
           )}
         </div>
 
+        <button type="button" onClick={handleGenerate} className="btn-primary w-full py-4 text-lg">Generate button code</button>
+        {error && !hasPhone && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+      </div>
+    </div>
+
+      {run > 0 && hasPhone && (
+        <ResultStage run={run}>
         {/* CODE OUTPUT */}
         <div className="bg-gray-900 rounded-2xl shadow-xl border border-gray-800 overflow-hidden relative">
           <div className="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">
             <span className="text-xs font-mono text-gray-400">Generated Code</span>
-            <CopyButton text={code} disabled={!hasPhone} label={hasPhone ? 'Copy code' : 'Enter your number first'} className="btn-primary px-4 py-2 text-sm shadow-none disabled:cursor-not-allowed disabled:opacity-60" />
+            <CopyButton text={code} label="Copy code" className="btn-primary px-4 py-2 text-sm shadow-none disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
           <textarea 
             readOnly 
             value={code} 
-            className="w-full h-48 bg-transparent text-gray-200 font-mono text-sm p-4 focus:outline-none resize-none"
+            className="h-48 w-full resize-none bg-transparent p-4 font-mono text-sm text-gray-200 focus:outline-none"
           />
           {isLoggedIn && (
-            <div className="bg-[#E8F8F0] border-t border-[#25D366] p-3 flex items-center justify-between">
-              <div className="flex items-center text-[#075E54] text-xs font-bold">
+            <div className="bg-brand-soft border-t border-brand p-3 flex items-center justify-between">
+              <div className="flex items-center text-brand-deep text-xs font-bold">
                 <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
                 Auto-saved and tracked securely
               </div>
             </div>
           )}
         </div>
-      </div>
-
+        </ResultStage>
+      )}
     </div>
   );
 }

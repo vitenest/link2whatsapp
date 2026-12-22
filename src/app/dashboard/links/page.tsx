@@ -36,7 +36,7 @@ export default async function LinksDashboardPage() {
         </div>
         <Link 
           href="/whatsapp-link-generator" 
-          className="flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#128C7E] transition-colors shadow-sm"
+          className="flex items-center gap-2 bg-brand text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-hover transition-colors shadow-sm"
         >
           <Plus size={18} />
           <span>Create Link</span>
