@@ -11,6 +11,7 @@ import { CountrySelect } from '@/components/CountrySelect';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
 import { ResultStage } from '@/components/ads/ResultStage';
+import { GenerateButton } from '@/components/shared/GenerateButton';
 import { useToolDraft } from '@/lib/useToolDraft';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
@@ -36,6 +37,7 @@ export function QrGeneratorForm() {
   
   const [qrValue, setQrValue] = useState('');
   const [run, setRun] = useState(0); // 0 until the visitor presses Generate
+  const [readyRun, setReadyRun] = useState(0);
   const [error, setError] = useState('');
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -389,7 +391,7 @@ export function QrGeneratorForm() {
             <p className="mt-4 text-sm font-medium text-gray-700">Enter a phone number to see your code</p>
           )}
 
-          <button type="button" onClick={handleGenerate} className="btn-primary mt-8 w-full py-4 text-lg">Generate QR code</button>
+          <GenerateButton type="button" busy={run !== readyRun && hasContent} onClick={handleGenerate} className="mt-8">Generate QR code</GenerateButton>
           {error && !hasContent && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
         </div>
 
@@ -425,7 +427,7 @@ export function QrGeneratorForm() {
     </div>
 
       {run > 0 && hasContent && (
-        <ResultStage run={run}>
+        <ResultStage run={run} onReady={setReadyRun}>
           <div role="status" className="card overflow-hidden border-brand/40">
             <h2 className="bg-brand-deep px-5 py-4 text-lg font-bold text-white sm:px-8">Your QR code is ready</h2>
             <div className="grid grid-cols-1 items-center gap-6 p-5 sm:grid-cols-[auto_1fr] sm:p-8">

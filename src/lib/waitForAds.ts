@@ -25,7 +25,7 @@ function hasContent(slot: Element): boolean {
  * blocked ads do not hold visitors up: `grace` is how long ViteNest gets to
  * start filling a place, `max` is the longest anyone ever waits.
  */
-export function waitForAds(area: HTMLElement, signal: AbortSignal, grace = 1200, max = 5000): Promise<void> {
+export function waitForAds(area: HTMLElement, signal: AbortSignal, grace = 800, max = 3500): Promise<void> {
   return new Promise((resolve) => {
     const start = performance.now();
     const check = () => {
@@ -33,7 +33,7 @@ export function waitForAds(area: HTMLElement, signal: AbortSignal, grace = 1200,
       const filled = [...area.querySelectorAll(SLOT)].filter((slot) => slot.childElementCount > 0);
       const ready = waited >= grace && filled.every(hasContent);
       if (ready || waited >= max || signal.aborted) resolve();
-      else setTimeout(check, 100);
+      else setTimeout(check, 50);
     };
     check();
   });

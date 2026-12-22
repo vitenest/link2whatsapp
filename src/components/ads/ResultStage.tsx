@@ -9,23 +9,30 @@ import { waitForAds } from '@/lib/waitForAds';
 /**
  * What every tool shows after "Generate": two ads, the result, one more ad.
  * It waits for the two ads to load and then scrolls slowly past them.
- * Change `run` each time the visitor generates, to scroll again.
+ * Change `run` each time the visitor generates, to scroll again. `onReady` gets
+ * that number back once the wait is over.
  */
-export function ResultStage({ run, children }: { run: number; children: ReactNode }) {
+export function ResultStage({ run, onReady, children }: { run: number; onReady: (run: number) => void; children: ReactNode }) {
   const adsRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!adsRef.current) return;
+    let current = true;
     const visitor = untilVisitorActs();
     setLoading(true);
     waitForAds(adsRef.current, visitor.signal).then(() => {
+      if (!current) return;
       setLoading(false);
+      onReady(run);
       if (!visitor.signal.aborted && resultRef.current) slowScrollTo(resultRef.current, visitor);
     });
-    return () => visitor.abort();
-  }, [run]);
+    return () => {
+      current = false;
+      visitor.abort();
+    };
+  }, [run, onReady]);
 
   return (
     <div className="mt-6">
@@ -35,7 +42,7 @@ export function ResultStage({ run, children }: { run: number; children: ReactNod
         className="mx-auto flex min-h-11 items-center gap-2 px-4 text-sm font-semibold text-brand-deep hover:underline"
       >
         {loading ? <Loader2 size={16} className="animate-spin" /> : <ArrowDown size={16} />}
-        Your result is ready below
+        {loading ? 'Getting your result ready' : 'Your result is ready below'}
       </button>
       <div ref={adsRef} className="my-6 space-y-8">
         <AdPlace name="before-result" eager />

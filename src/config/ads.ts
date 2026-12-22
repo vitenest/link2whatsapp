@@ -11,6 +11,12 @@
 export const VITENEST_SCRIPT = 'https://vitenest.com/embed.js';
 export const VITENEST_SITE_KEY = 'vn_344ad8a9718504bb13812061';
 
+/** Where ViteNest serves the list of ads. Its script asks for exactly this address. */
+export const VITENEST_ADS_URL = `${new URL(VITENEST_SCRIPT).origin}/embed/${VITENEST_SITE_KEY}`;
+
+/** The ad network behind the codes in ViteNest. Only makes its ads start sooner: change it when you change network. */
+export const AD_NETWORK = 'https://bauval.org';
+
 /** `shares`: the standard ViteNest place whose ad is shown while a place has no ad of its own. */
 export const AD_PLACES = {
   'above-tool': { where: 'Above the tool, or at the top of a list or guide', size: '728×90 · mobile 320×100', shares: 'top' },

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
-import { BarChart2, Check, Copy, Download, ExternalLink, Loader2, MessageCircle, MousePointerClick, QrCode } from 'lucide-react';
+import { BarChart2, Check, Copy, Download, ExternalLink, MessageCircle, MousePointerClick, QrCode } from 'lucide-react';
 import { ResultStage } from '@/components/ads/ResultStage';
+import { GenerateButton } from '@/components/shared/GenerateButton';
 import { ChatPreview } from '@/components/home/ChatPreview';
 import { CountrySelect } from '@/components/CountrySelect';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
@@ -38,6 +39,7 @@ export function LinkGenerator() {
 
   const [result, setResult] = useState<Result | null>(null);
   const [run, setRun] = useState(0);
+  const [readyRun, setReadyRun] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -249,17 +251,14 @@ export function LinkGenerator() {
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary w-full py-4 text-lg disabled:opacity-70">
-          {busy && <Loader2 size={20} className="animate-spin" />}
-          {busy ? 'Generating...' : 'Generate WhatsApp link'}
-        </button>
+        <GenerateButton type="submit" busy={busy || (result !== null && run !== readyRun)}>Generate WhatsApp link</GenerateButton>
         <p className="text-center text-sm text-gray-600">Free and unlimited. No signup needed.</p>
       </form>
       <ChatPreview dial={dial} phone={phone} message={message} />
       </div>
 
       {result && (
-        <ResultStage run={run}>
+        <ResultStage run={run} onReady={setReadyRun}>
           <div role="status" className="card overflow-hidden border-brand/40 text-left">
             <div className="flex items-center gap-3 bg-brand-deep px-5 py-4 text-white sm:px-8">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-brand-ink"><Check size={18} strokeWidth={3} /></span>

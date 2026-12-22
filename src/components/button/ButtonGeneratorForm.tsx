@@ -8,6 +8,7 @@ import { CountrySelect } from '@/components/CountrySelect';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
 import { ResultStage } from '@/components/ads/ResultStage';
+import { GenerateButton } from '@/components/shared/GenerateButton';
 import { useToolDraft } from '@/lib/useToolDraft';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
@@ -157,6 +158,7 @@ ${deskCSS}
   const code = generateCode();
 
   const [run, setRun] = useState(0); // 0 until the visitor presses Generate
+  const [readyRun, setReadyRun] = useState(0);
   const [error, setError] = useState('');
   const handleGenerate = () => {
     if (!hasPhone) {
@@ -376,13 +378,13 @@ ${deskCSS}
           )}
         </div>
 
-        <button type="button" onClick={handleGenerate} className="btn-primary w-full py-4 text-lg">Generate button code</button>
+        <GenerateButton type="button" busy={run !== readyRun && hasPhone} onClick={handleGenerate}>Generate button code</GenerateButton>
         {error && !hasPhone && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       </div>
     </div>
 
       {run > 0 && hasPhone && (
-        <ResultStage run={run}>
+        <ResultStage run={run} onReady={setReadyRun}>
         {/* CODE OUTPUT */}
         <div className="bg-gray-900 rounded-2xl shadow-xl border border-gray-800 overflow-hidden relative">
           <div className="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">

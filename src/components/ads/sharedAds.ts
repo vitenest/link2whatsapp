@@ -1,4 +1,4 @@
-import { AD_PLACES, VITENEST_SCRIPT, VITENEST_SITE_KEY } from '@/config/ads';
+import { AD_PLACES, VITENEST_ADS_URL } from '@/config/ads';
 
 interface Slot {
   key: string;
@@ -42,12 +42,11 @@ let installed = false;
 export function installSharedAds() {
   if (installed) return;
   installed = true;
-  const url = `${new URL(VITENEST_SCRIPT).origin}/embed/${VITENEST_SITE_KEY}`;
   const original = window.fetch;
   window.fetch = async (input, init) => {
     const res = await original.call(window, input, init);
     // "Find ad places" uses a longer address and must see the real list.
-    if (input !== url || !res.ok) return res;
+    if (input !== VITENEST_ADS_URL || !res.ok) return res;
     const data = await res.json();
     return Response.json(Array.isArray(data.slots) ? { ...data, slots: shareAds(data.slots) } : data);
   };

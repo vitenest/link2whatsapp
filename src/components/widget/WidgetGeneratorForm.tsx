@@ -7,6 +7,7 @@ import { CopyButton } from '@/components/shared/CopyButton';
 import { buildWhatsAppUrl, isValidPhone } from '@/lib/whatsapp';
 import { useToolDraft } from '@/lib/useToolDraft';
 import { ResultStage } from '@/components/ads/ResultStage';
+import { GenerateButton } from '@/components/shared/GenerateButton';
 import { GeneratorTrackingPromo } from '@/components/shared/GeneratorTrackingPromo';
 
 export function WidgetGeneratorForm() {
@@ -64,6 +65,8 @@ export function WidgetGeneratorForm() {
 
   const [error, setError] = useState('');
   const [run, setRun] = useState(0);
+  const [readyRun, setReadyRun] = useState(0);
+  const [saving, setSaving] = useState(false);
 
   const generateHtmlCode = (url: string) => {
     const visibilityClass = (!showOnDesktop && !showOnMobile) ? 'l2wa-hide-all' : !showOnDesktop ? 'l2wa-hide-desktop' : !showOnMobile ? 'l2wa-hide-mobile' : '';
@@ -104,6 +107,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
     setError('');
     let url = buildWhatsAppUrl(countryCode, phoneNumber, prefilledMessage);
     if (isLoggedIn) {
+      setSaving(true);
       try {
         const res = await fetch('/api/links', {
           method: 'POST',
@@ -117,6 +121,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
       } catch (e) {
         console.error('Failed to auto-save widget link', e);
       }
+      setSaving(false);
     }
     setGeneratedCode(generateHtmlCode(url));
     setRun((n) => n + 1);
@@ -251,9 +256,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
           </div>
           
           {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-          <button type="button" onClick={handleGenerate} className="w-full mt-8 bg-brand text-brand-ink font-bold text-lg py-4 rounded-full hover:bg-brand-hover transition-all shadow-md">
-            Generate Code
-          </button>
+          <GenerateButton type="button" busy={saving || run !== readyRun} onClick={handleGenerate} className="mt-8">Generate code</GenerateButton>
         </form>
 
         {/* Tracking Promo */}
@@ -302,7 +305,7 @@ ${showGreeting ? `<script>setTimeout(()=>{const b=document.getElementById('l2wa-
 
         {/* Code Output Block */}
         {generatedCode && (
-          <ResultStage run={run}>
+          <ResultStage run={run} onReady={setReadyRun}>
           <div className="card overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
             <div className="flex border-b border-gray-200 bg-gray-50">
               <button onClick={() => setActiveTab('html')} className={`flex-1 py-3 text-sm font-medium ${activeTab === 'html' ? 'text-brand-deep border-b-2 border-brand bg-white' : 'text-gray-500 hover:text-gray-700'}`}>HTML / JS</button>
